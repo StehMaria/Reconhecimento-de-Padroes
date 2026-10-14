@@ -1,0 +1,2 @@
+# Reconhecimento-de-Padroes
+
