@@ -1,8 +1,278 @@
-\begin{thebibliography}{0}
+\begin{thebibliography}{40}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Sharafaldin et~al.(2018)Sharafaldin, Lashkari, and
+  Ghorbani]{sharafaldin2018}
+Iman Sharafaldin, Arash~Habibi Lashkari, and Ali~A. Ghorbani.
+\newblock Toward generating a new intrusion detection dataset and intrusion
+  traffic characterization.
+\newblock In \emph{Proceedings of the 4th International Conference on
+  Information Systems Security and Privacy (ICISSP)}, pages 108--116, 2018.
+
+\bibitem[Buczak and Guven(2016)]{buczak2016}
+Anna~L. Buczak and Erhan Guven.
+\newblock A survey of data mining and machine learning methods for cyber
+  security intrusion detection.
+\newblock \emph{IEEE Communications Surveys \& Tutorials}, 18\penalty0
+  (2):\penalty0 1153--1176, 2016.
+
+\bibitem[Sommer and Paxson(2010)]{sommer2010}
+Robin Sommer and Vern Paxson.
+\newblock Outside the closed world: On using machine learning for network
+  intrusion detection.
+\newblock In \emph{IEEE Symposium on Security and Privacy (SP)}, pages
+  305--316, 2010.
+
+\bibitem[Kairouz et~al.(2021)Kairouz, McMahan, Avent, Bellet, Bennis, Bhagoji,
+  Bonawitz, Charles, Cormode, Cummings, et~al.]{kairouz2021}
+Peter Kairouz, H.~Brendan McMahan, Brendan Avent, Aur{\'e}lien Bellet, Mehdi
+  Bennis, Arjun~Nitin Bhagoji, Kallista Bonawitz, Zachary Charles, Graham
+  Cormode, Rachel Cummings, et~al.
+\newblock Advances and open problems in federated learning.
+\newblock \emph{Foundations and Trends in Machine Learning}, 14\penalty0
+  (1--2):\penalty0 1--210, 2021.
+
+\bibitem[McMahan et~al.(2017)McMahan, Moore, Ramage, Hampson, and
+  y~Arcas]{mcmahan2017}
+Brendan McMahan, Eider Moore, Daniel Ramage, Seth Hampson, and
+  Blaise~Ag{\"u}era y~Arcas.
+\newblock Communication-efficient learning of deep networks from decentralized
+  data.
+\newblock In \emph{Proceedings of the 20th International Conference on
+  Artificial Intelligence and Statistics (AISTATS)}, volume~54 of \emph{PMLR},
+  pages 1273--1282, 2017.
+
+\bibitem[Zhao et~al.(2018)Zhao, Li, Lai, Suda, Civin, and Chandra]{zhao2018}
+Yue Zhao, Meng Li, Liangzhen Lai, Naveen Suda, Damon Civin, and Vikas Chandra.
+\newblock Federated learning with non-{IID} data.
+\newblock \emph{arXiv preprint arXiv:1806.00582}, 2018.
+
+\bibitem[Campos et~al.(2022)Campos, Saura, Gonz{\'a}lez-Vidal,
+  Hern{\'a}ndez-Ramos, Bernab{\'e}, Baldini, and Skarmeta]{campos2022}
+Enrique~Marmol Campos, Pablo~Fern{\'a}ndez Saura, Aurora Gonz{\'a}lez-Vidal,
+  Jos{\'e}~Luis Hern{\'a}ndez-Ramos, Jorge~Bernal Bernab{\'e}, Gianmarco
+  Baldini, and Antonio Skarmeta.
+\newblock Evaluating federated learning for intrusion detection in internet of
+  things: Review and challenges.
+\newblock \emph{Computer Networks}, 203:\penalty0 108661, 2022.
+
+\bibitem[Ring et~al.(2019)Ring, Wunderlich, Scheuring, Landes, and
+  Hotho]{ring2019}
+Markus Ring, Sarah Wunderlich, Deniz Scheuring, Dieter Landes, and Andreas
+  Hotho.
+\newblock A survey of network-based intrusion detection data sets.
+\newblock \emph{Computers \& Security}, 86:\penalty0 147--167, 2019.
+
+\bibitem[Agrawal et~al.(2022)Agrawal, Sarkar, Aouedi, Yenduri, Piamrat, Alazab,
+  Bhattacharya, Maddikunta, and Gadekallu]{agrawal2022}
+Shaashwat Agrawal, Sagnik Sarkar, Ons Aouedi, Gokul Yenduri, Kandaraj Piamrat,
+  Mamoun Alazab, Sweta Bhattacharya, Praveen Kumar~Reddy Maddikunta, and
+  Thippa~Reddy Gadekallu.
+\newblock Federated learning for intrusion detection system: Concepts,
+  challenges and future directions.
+\newblock \emph{Computer Communications}, 195:\penalty0 346--361, 2022.
+
+\bibitem[Duda et~al.(2001)Duda, Hart, and Stork]{duda2001}
+Richard~O. Duda, Peter~E. Hart, and David~G. Stork.
+\newblock \emph{Pattern Classification}.
+\newblock Wiley-Interscience, New York, NY, USA, 2nd edition, 2001.
+
+\bibitem[Bishop(2006)]{bishop2006}
+Christopher~M. Bishop.
+\newblock \emph{Pattern Recognition and Machine Learning}.
+\newblock Springer, New York, NY, USA, 2006.
+
+\bibitem[Theodoridis and Koutroumbas(2009)]{theodoridis2009}
+Sergios Theodoridis and Konstantinos Koutroumbas.
+\newblock \emph{Pattern Recognition}.
+\newblock Academic Press, Burlington, MA, USA, 4th edition, 2009.
+
+\bibitem[Cortes and Vapnik(1995)]{cortes1995}
+Corinna Cortes and Vladimir Vapnik.
+\newblock Support-vector networks.
+\newblock \emph{Machine Learning}, 20\penalty0 (3):\penalty0 273--297, 1995.
+
+\bibitem[Breiman(2001)]{breiman2001}
+Leo Breiman.
+\newblock Random forests.
+\newblock \emph{Machine Learning}, 45\penalty0 (1):\penalty0 5--32, 2001.
+
+\bibitem[Hsu et~al.(2019)Hsu, Qi, and Brown]{hsu2019}
+Tzu-Ming~Harry Hsu, Hang Qi, and Matthew Brown.
+\newblock Measuring the effects of non-identical data distribution for
+  federated visual classification.
+\newblock \emph{arXiv preprint arXiv:1909.06335}, 2019.
+
+\bibitem[Karimireddy et~al.(2020)Karimireddy, Kale, Mohri, Reddi, Stich, and
+  Suresh]{karimireddy2020}
+Sai~Praneeth Karimireddy, Satyen Kale, Mehryar Mohri, Sashank Reddi, Sebastian
+  Stich, and Ananda~Theertha Suresh.
+\newblock {SCAFFOLD}: Stochastic controlled averaging for federated learning.
+\newblock In \emph{Proceedings of the 37th International Conference on Machine
+  Learning (ICML)}, volume 119 of \emph{PMLR}, pages 5132--5143, 2020.
+
+\bibitem[Li et~al.(2020)Li, Sahu, Zaheer, Sanjabi, Talwalkar, and
+  Smith]{li2020fedprox}
+Tian Li, Anit~Kumar Sahu, Manzil Zaheer, Maziar Sanjabi, Ameet Talwalkar, and
+  Virginia Smith.
+\newblock Federated optimization in heterogeneous networks.
+\newblock In \emph{Proceedings of Machine Learning and Systems (MLSys)},
+  volume~2, pages 429--450, 2020.
+
+\bibitem[Li et~al.(2021)Li, Jiang, Zhang, Kamp, and Dou]{li2021fedbn}
+Xiaoxiao Li, Meirui Jiang, Xiaofei Zhang, Michael Kamp, and Qi~Dou.
+\newblock {FedBN}: Federated learning on non-{IID} features via local batch
+  normalization.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2021.
+
+\bibitem[Collins et~al.(2021)Collins, Hassani, Mokhtari, and
+  Shakkottai]{collins2021}
+Liam Collins, Hamed Hassani, Aryan Mokhtari, and Sanjay Shakkottai.
+\newblock Exploiting shared representations for personalized federated
+  learning.
+\newblock In \emph{Proceedings of the 38th International Conference on Machine
+  Learning (ICML)}, volume 139 of \emph{PMLR}, pages 2089--2099, 2021.
+
+\bibitem[Luo et~al.(2021)Luo, Chen, Hu, Zhang, Liang, and Feng]{luo2021}
+Mi~Luo, Fei Chen, Dapeng Hu, Yifan Zhang, Jian Liang, and Jiashi Feng.
+\newblock No fear of heterogeneity: Classifier calibration for federated
+  learning with non-{IID} data.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~34, pages 5972--5984, 2021.
+
+\bibitem[Tan et~al.(2022)Tan, Long, Liu, Zhou, Lu, Jiang, and
+  Zhang]{tan2022fedproto}
+Yue Tan, Guodong Long, Lu~Liu, Tianyi Zhou, Qinghua Lu, Jing Jiang, and Chengqi
+  Zhang.
+\newblock {FedProto}: Federated prototype learning across heterogeneous
+  clients.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~36, pages 8432--8440, 2022.
+
+\bibitem[Lee et~al.(2018)Lee, Lee, Lee, and Shin]{lee2018mahalanobis}
+Kimin Lee, Kibok Lee, Honglak Lee, and Jinwoo Shin.
+\newblock A simple unified framework for detecting out-of-distribution samples
+  and adversarial attacks.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~31, pages 7167--7177, 2018.
+
+\bibitem[Cover and Hart(1967)]{cover1967}
+Thomas~M. Cover and Peter~E. Hart.
+\newblock Nearest neighbor pattern classification.
+\newblock \emph{IEEE Transactions on Information Theory}, 13\penalty0
+  (1):\penalty0 21--27, 1967.
+
+\bibitem[Ledoit and Wolf(2004)]{ledoit2004}
+Olivier Ledoit and Michael Wolf.
+\newblock A well-conditioned estimator for large-dimensional covariance
+  matrices.
+\newblock \emph{Journal of Multivariate Analysis}, 88\penalty0 (2):\penalty0
+  365--411, 2004.
+
+\bibitem[Brier(1950)]{brier1950}
+Glenn~W. Brier.
+\newblock Verification of forecasts expressed in terms of probability.
+\newblock \emph{Monthly Weather Review}, 78\penalty0 (1):\penalty0 1--3, 1950.
+
+\bibitem[Platt(1999)]{platt1999}
+John~C. Platt.
+\newblock Probabilistic outputs for support vector machines and comparisons to
+  regularized likelihood methods.
+\newblock In \emph{Advances in Large Margin Classifiers}, pages 61--74. MIT
+  Press, 1999.
+
+\bibitem[Niculescu-Mizil and Caruana(2005)]{niculescu2005}
+Alexandru Niculescu-Mizil and Rich Caruana.
+\newblock Predicting good probabilities with supervised learning.
+\newblock In \emph{Proceedings of the 22nd International Conference on Machine
+  Learning (ICML)}, pages 625--632, 2005.
+
+\bibitem[Guo et~al.(2017)Guo, Pleiss, Sun, and Weinberger]{guo2017}
+Chuan Guo, Geoff Pleiss, Yu~Sun, and Kilian~Q. Weinberger.
+\newblock On calibration of modern neural networks.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine
+  Learning (ICML)}, volume~70 of \emph{PMLR}, pages 1321--1330, 2017.
+
+\bibitem[Hastie et~al.(2009)Hastie, Tibshirani, and Friedman]{hastie2009}
+Trevor Hastie, Robert Tibshirani, and Jerome Friedman.
+\newblock \emph{The Elements of Statistical Learning: Data Mining, Inference,
+  and Prediction}.
+\newblock Springer, New York, NY, USA, 2nd edition, 2009.
+
+\bibitem[Beyer et~al.(1999)Beyer, Goldstein, Ramakrishnan, and
+  Shaft]{beyer1999}
+Kevin Beyer, Jonathan Goldstein, Raghu Ramakrishnan, and Uri Shaft.
+\newblock When is ``nearest neighbor'' meaningful?
+\newblock In \emph{Proceedings of the 7th International Conference on Database
+  Theory (ICDT)}, volume 1540 of \emph{Lecture Notes in Computer Science},
+  pages 217--235. Springer, 1999.
+
+\bibitem[Aggarwal et~al.(2001)Aggarwal, Hinneburg, and Keim]{aggarwal2001}
+Charu~C. Aggarwal, Alexander Hinneburg, and Daniel~A. Keim.
+\newblock On the surprising behavior of distance metrics in high dimensional
+  space.
+\newblock In \emph{Proceedings of the 8th International Conference on Database
+  Theory (ICDT)}, volume 1973 of \emph{Lecture Notes in Computer Science},
+  pages 420--434. Springer, 2001.
+
+\bibitem[Mahalanobis(1936)]{mahalanobis1936}
+Prasanta~Chandra Mahalanobis.
+\newblock On the generalized distance in statistics.
+\newblock \emph{Proceedings of the National Institute of Sciences of India},
+  2\penalty0 (1):\penalty0 49--55, 1936.
+
+\bibitem[Fisher(1936)]{fisher1936}
+Ronald~A. Fisher.
+\newblock The use of multiple measurements in taxonomic problems.
+\newblock \emph{Annals of Eugenics}, 7\penalty0 (2):\penalty0 179--188, 1936.
+
+\bibitem[Rousseeuw(1987)]{rousseeuw1987}
+Peter~J. Rousseeuw.
+\newblock Silhouettes: A graphical aid to the interpretation and validation of
+  cluster analysis.
+\newblock \emph{Journal of Computational and Applied Mathematics}, 20:\penalty0
+  53--65, 1987.
+
+\bibitem[Davies and Bouldin(1979)]{davies1979}
+David~L. Davies and Donald~W. Bouldin.
+\newblock A cluster separation measure.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, PAMI-1\penalty0 (2):\penalty0 224--227, 1979.
+
+\bibitem[McInnes et~al.(2018)McInnes, Healy, and Melville]{mcinnes2018}
+Leland McInnes, John Healy, and James Melville.
+\newblock {UMAP}: Uniform manifold approximation and projection for dimension
+  reduction.
+\newblock \emph{arXiv preprint arXiv:1802.03426}, 2018.
+
+\bibitem[van~der Maaten and Hinton(2008)]{vandermaaten2008}
+Laurens van~der Maaten and Geoffrey Hinton.
+\newblock Visualizing data using t-{SNE}.
+\newblock \emph{Journal of Machine Learning Research}, 9\penalty0
+  (86):\penalty0 2579--2605, 2008.
+
+\bibitem[He et~al.(2016)He, Zhang, Ren, and Sun]{he2016}
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+\newblock Deep residual learning for image recognition.
+\newblock In \emph{Proceedings of the IEEE Conference on Computer Vision and
+  Pattern Recognition (CVPR)}, pages 770--778, 2016.
+
+\bibitem[Elfwing et~al.(2018)Elfwing, Uchibe, and Doya]{elfwing2018}
+Stefan Elfwing, Eiji Uchibe, and Kenji Doya.
+\newblock Sigmoid-weighted linear units for neural network function
+  approximation in reinforcement learning.
+\newblock \emph{Neural Networks}, 107:\penalty0 3--11, 2018.
+
+\bibitem[Ioffe and Szegedy(2015)]{ioffe2015}
+Sergey Ioffe and Christian Szegedy.
+\newblock Batch normalization: Accelerating deep network training by reducing
+  internal covariate shift.
+\newblock In \emph{Proceedings of the 32nd International Conference on Machine
+  Learning (ICML)}, volume~37 of \emph{PMLR}, pages 448--456, 2015.
 
 \end{thebibliography}

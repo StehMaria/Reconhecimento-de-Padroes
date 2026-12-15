@@ -382,7 +382,7 @@ Selecting single-parameter Temperature Scaling over more flexible methods such a
 
 Our methodology integrates four complementary components: (i) structural and semantic harmonization across CIC-IDS2017 and CSE-CIC-IDS2018; (ii) a residual neural architecture designed for decoupling and statistical stability under Non-IID silos; (iii) a hybrid latent engine combining classical distance metrics with post-hoc calibration; and (iv) a real distributed client-server infrastructure over TCP/IP sockets.
 
-\subsection{Multi-Domain Harmonization (CIC-IDS2017 $\leftrightarrow$ CSE-CIC-IDS2018)}
+\subsection{Multi-Domain Harmonization (CIC-IDS2017 \texorpdfstring{$\leftrightarrow$}{to} CSE-CIC-IDS2018)}
 \label{subsec:harmonization}
 
 Although both benchmarks were produced by the same research group using \texttt{CICFlowMeter} \citep{sharafaldin2018}, direct unification is non-trivial. The $2018$ files use abbreviated feature names (e.g., \texttt{Tot Fwd Pkts}, \texttt{Flow Byts/s}, \texttt{Init Fwd Win Byts}), contain repeated header rows inside concatenated CSVs, and include label spelling discrepancies (e.g., \texttt{Infilteration}). Conversely, the $2017$ files contain trailing whitespace in column names, duplicated attributes (\texttt{Fwd Header Length.1}), and \texttt{NaN} or $\pm\infty$ values in packet-rate features for zero-duration flows.
@@ -531,7 +531,7 @@ Due to this pronounced imbalance, plain accuracy is misleading: a trivial model 
 
 Our main experiments compare four regimes: (i) \texttt{Centralized\_2017\_2018} (upper bound under centralized \texttt{AdamW} training); (ii) \texttt{Dirichlet\_alpha\_1.0} (moderate heterogeneity across $K = 10$ clients); (iii) \texttt{Dirichlet\_alpha\_0.1} (extreme heterogeneity); and (iv) \texttt{Natural\_Silos\_2017\_2018} (direct allocation of the $17$ capture files/days from $2017$ and $2018$ to $10$ clients, combining real label skew and domain shift). All federated scenarios execute $R = 10$ global rounds, $E = 2$ local epochs per round, mini-batch size $128$, and learning rate $\eta = 0.005$, evaluating both \texttt{FedAvg} ($\mu = 0.0$) and \texttt{FedProx} ($\mu = 0.05$).
 
-\subsection{Global Performance Recovery in the Latent Space ($\mathrm{RQ}_3$)}
+\subsection{Global Performance Recovery in the Latent Space (\texorpdfstring{$\mathrm{RQ}_3$})}
 \label{subsec:res_global}
 
 Table~\ref{tab:hybrid_classifiers} and Figure~\ref{fig:fig1_recovery} present our main result, contrasting the native federated \texttt{Softmax} head against classical classifiers ($k$-NN Euclidean, $k$-NN Cosine, $k$-NN Mahalanobis-LW, and class-balanced RBF-SVM) operating over the exact same \textit{deep embeddings} in $\mathbb{R}^{64}$ (indexed with $6,000$ standardized prototypes and $k = 7$).
@@ -575,7 +575,7 @@ Three main observations emerge from Table~\ref{tab:hybrid_classifiers} in suppor
     \item \textbf{Why $k$-NN outperforms RBF-SVM across all federated regimes:} RBF-SVM reaches $0.7191$--$0.7406$ in federated settings, trailing $k$-NN variants by $11$--$14$ points. Under Non-IID data, each attack forms multiple fragmented local regions in latent space, where SVM's global maximum-margin boundary is penalized more severely than purely local distance-weighted $k$-NN voting.
 \end{enumerate}
 
-\subsection{Latent Space Geometric Deformation and UMAP Projections ($\mathrm{RQ}_1$)}
+\subsection{Latent Space Geometric Deformation and UMAP Projections (\texorpdfstring{$\mathrm{RQ}_1$})}
 \label{subsec:res_geometry}
 
 Table~\ref{tab:geometry_results} reports the geometric metrics computed on $\mathbf{Z}_{\mathrm{test}} \in \mathbb{R}^{90,209 \times 64}$, complemented by the UMAP topological projections in Figure~\ref{fig:fig2_umap}.
@@ -656,7 +656,7 @@ Figure~\ref{fig:fig3_confusion}(b) directly illustrates Proposition~\ref{prop:he
 
 Replacing the linear head with the latent engine in Figure~\ref{fig:fig3_confusion}(c) immediately restores the main diagonal: recall climbs to $99\%$ on \texttt{DDoS}, $88\%$ on \texttt{Botnet}, $85\%$ on \texttt{DoS}, $78\%$ on \texttt{BruteForce}, $66\%$ on \texttt{WebAttack}, and $62\%$ on \texttt{Infiltration\_Recon}, lifting individual F1 from $0.0000$ to $0.7418$--$0.8910$. Residual confusions are semantically coherent: $29\%$ of \texttt{WebAttack} and $37\%$ of \texttt{Infiltration\_Recon} flows overlap with \texttt{Benign} because web-application attacks and stealthy reconnaissance rely on low-volume HTTP/TCP sessions statistically close to normal traffic \citep{sharafaldin2018}.
 
-\subsection{Probabilistic Calibration Audit and Temperature Scaling ($\mathrm{RQ}_2$)}
+\subsection{Probabilistic Calibration Audit and Temperature Scaling (\texorpdfstring{$\mathrm{RQ}_2$})}
 \label{subsec:res_calibration}
 
 Table~\ref{tab:calibration_results} reports the probabilistic calibration audit ($\mathrm{ECE}$ before and after Temperature Scaling $T^*$ and Brier Score), accompanied by the reliability diagrams in Figure~\ref{fig:fig4_calibration}.
@@ -696,7 +696,7 @@ These results fully support Hypothesis $\mathcal{H}_2$. Whereas the centralized 
 
 Two additional findings stand out. First, under Dirichlet partitions, \texttt{FedProx}'s proximal penalty attenuates initial miscalibration by $40.8\%$ at $\alpha = 1.0$ ($0.0406 \to 0.0240$) and by $23.9\%$ at $\alpha = 0.1$ ($0.1777 \to 0.1352$). Second, post-hoc Temperature Scaling reduced $\mathrm{ECE}$ across \textbf{all six federated regimes} (relative reductions of $7.3\%$ to $29.7\%$, reaching $0.0169$ under $\alpha = 1.0$ \texttt{FedProx}). Because temperature scaling preserves logit ranking, it tempers overconfidence without fixing hyperplane-collapse decision errors, reinforcing the need to pair it with metric decoupling in the latent space.
 
-\subsection{Ablation Studies: Prototype Label Scarcity and Sensitivity to $k$}
+\subsection{Ablation Studies: Prototype Label Scarcity and Sensitivity to \texorpdfstring{$k$}{k}}
 \label{subsec:res_ablation}
 
 A key practical question for SOC deployment is annotation cost: how many labeled examples must analysts assemble to build the prototype pool $\mathcal{P}$ in $\mathbb{R}^{64}$? For this sensitivity analysis, we use a stratified reservoir of $M = 8,000$ standardized prototypes (larger than the $6,000$-prototype pool in Section~\ref{subsec:res_global}), varying the available fraction from $1\%$ ($80$ total samples) to $100\%$ ($8,000$ samples; exact counts $397$, $796$, $1,998$, and $3,999$ result from integer rounding during class-stratified subsampling). Table~\ref{tab:ablation_scarcity} and Figure~\ref{fig:fig5_ablation} report both this scarcity curve and stability across $k \in \{1, 3, 5, 7, 11, 15, 21, 31\}$.
