@@ -1,0 +1,1031 @@
+\documentclass{article}
+
+
+\usepackage{lmodern}
+\usepackage{arxiv}
+\usepackage{mathptmx}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amsfonts, amsmath, amssymb, amsthm}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[numbers, sort&compress]{natbib}
+
+% Pasta padrão onde todas as 8 figuras reais estão armazenadas neste projeto
+\graphicspath{{./images/}}
+
+% Macros matemáticos do template fornecido (math_commands.tex)
+\input{math_commands.tex}
+
+% Ajustes de cabeçalho e tradução de rótulos para português (mantendo arxiv.sty intacto)
+\rhead{\scshape Preprint -- Reconhecimento de Padr\~oes}
+\def\keywordname{{\bfseries \emph Palavras-chave:}}
+% Rótulos em português 100% portáveis (funciona no Overleaf e em qualquer TeX Live)
+\addto\captionsenglish{%
+  \renewcommand{\figurename}{Figura}%
+  \renewcommand{\tablename}{Tabela}%
+  \renewcommand{\refname}{Refer\^encias}%
+  \renewcommand{\appendixname}{Ap\^endice}%
+  \renewcommand{\proofname}{Demonstra\c{c}\~ao}%
+}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\refname}{Refer\^encias}
+\renewcommand{\appendixname}{Ap\^endice}
+\renewcommand{\proofname}{Demonstra\c{c}\~ao}
+
+% Contador e estilo nativo para algoritmos (dispensa algorithm.sty externo)
+\newcounter{algoritmo}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+% Ambientes formais de Teoremas, Definições e Proposições
+\newtheorem{definition}{Defini\c{c}\~ao}
+\newtheorem{proposition}{Proposi\c{c}\~ao}
+\newtheorem{theorem}{Teorema}
+\newtheorem{remark}{Observa\c{c}\~ao}
+
+\raggedbottom
+
+% =========================================================================================
+% TÍTULO E AUTORIA
+% =========================================================================================
+\title{Como Dados N\~ao-IID Deformam o Espa\c{c}o Latente: An\'alise da Geometria de Embeddings, M\'etricas de Dist\^ancia e Calibra\c{c}\~ao Probabil\'istica na Detec\c{c}\~ao de Intrus\~ao Federada Multi-Dom\'inio}
+
+\author{
+  Stephanie Maria Braga \\
+  Departamento de Computa\c{c}\~ao (DC) \\
+  Universidade Federal de S\~ao Carlos (UFSCar) \\
+  13565-905, S\~ao Carlos -- SP, Brasil \\
+  \texttt{stebraga13@gmail.com}
+}
+
+\renewcommand{\today}{15 de dezembro de 2026}
+
+\begin{document}
+\renewcommand{\today}{15 de dezembro de 2026}
+\maketitle
+
+% =========================================================================================
+% RESUMO EM PORTUGUÊS + ABSTRACT EM INGLÊS
+% =========================================================================================
+\begin{center}
+  {\large \bfseries \scshape Resumo}
+\end{center}
+\begin{quote}
+Sistemas de Detec\c{c}\~ao de Intrus\~ao em Redes (NIDS) baseados em redes neurais profundas costumam depender da centraliza\c{c}\~ao de grandes volumes de tr\'afego rotulado oriundos de diferentes organiza\c{c}\~oes. Embora o Aprendizado Federado (\textit{Federated Learning} -- FL) permita o treinamento colaborativo sem o envio de dados brutos, ambientes reais de ciberseguran\c{c}a exp\~oem os clientes a severa heterogeneidade estat\'istica (dados N\~ao-IID) e a mudan\c{c}as de dom\'inio entre infraestruturas distintas (\textit{domain shift}). Grande parte da literatura limita-se a documentar a queda de acur\'acia global de algoritmos como o \texttt{FedAvg}, tratando a rede neural como um bloco opaco e deixando em aberto o que ocorre com a geometria do espa\c{c}o de representa\c{c}\~ao (\textit{deep embeddings}) e com a calibra\c{c}\~ao das probabilidades emitidas. Este artigo investiga, sob a perspectiva de Reconhecimento de Padr\~oes, como a agrega\c{c}\~ao federada N\~ao-IID deforma a geometria latente e compromete a confiabilidade probabil\'istica em uma base unificada de $601.393$ fluxos de rede harmonizados dos conjuntos \textbf{CIC-IDS2017} e \textbf{CSE-CIC-IDS2018} ($d = 68$ descritores comportamentais ativos e $C = 7$ macro-classes sem\^anticas). Avaliam-se parti\c{c}\~oes controladas via distribui\c{c}\~ao de Dirichlet $\text{Dir}_K(\alpha)$ ($\alpha \in \{1{,}0;\, 0{,}1\}$) e silos naturais inter-anuais ($2017 \leftrightarrow 2018$), quantificando a Raz\~ao Discriminante de Fisher ($\text{FDR}$), o Coeficiente de Silhueta, o \'Indice de Davies-Bouldin ($\text{DBI}$), o Contraste Relativo de Dist\^ancia ($\text{RC}$), a deriva entre anos e o Erro de Calibra\c{c}\~ao Esperado ($\text{ECE}$). Os experimentos mostram que, sob heterogeneidade extrema ($\alpha = 0{,}1$), a camada linear \texttt{Softmax} do \texttt{FedAvg} entra em colapso: o $\text{Macro-F1}$ cai de $0{,}8989$ (centralizado) para $0{,}2093$, quatro fam\'ilias de ataque (\texttt{BruteForce}, \texttt{WebAttack}, \texttt{Botnet} e \texttt{Infiltration\_Recon}) atingem F1 nulo ($0{,}0000$) e o $\text{ECE}$ cresce $38{,}3$ vezes (de $0{,}0046$ para $0{,}1777$). Contudo, a an\'alise topol\'ogica via UMAP e as m\'etricas locais revelam que o extrator de \textit{embeddings} federado preserva sub-agrupamentos localmente puros em $\mathbb{R}^{64}$ ($\text{RC} > 41$). Ao desacoplar o cabe\c{c}alho \texttt{Softmax} enviesado e aplicar classificadores cl\'assicos baseados em dist\^ancia ($k$-NN Euclidiano, Cosseno e Mahalanobis regularizado via estimador de Ledoit-Wolf), o $\text{Macro-F1}$ \'e recuperado para $0{,}8454$--$0{,}8603$ (ganho de at\'e $+64{,}76$ pontos percentuais), mantendo desempenho expressivo mesmo com apenas $1\%$ ($80$ prot\'otipos rotulados, atingindo $0{,}7799$ via Cosseno). O escalonamento de temperatura p\'os-hoc reduz o $\text{ECE}$ em todos os seis regimes federados testados. Por fim, valida-se toda a arquitetura em um \textit{cluster} cliente-servidor real via \textit{sockets} TCP/IP com seis processos isolados, registrando tr\'afego acumulado de $88{,}96\text{ MB}$ ao longo de $10$ rodadas e recuperando o $\text{Macro-F1}$ de $0{,}1236$ para $0{,}8335$ (pico de $0{,}8338$) j\'a a partir dos primeiros $8{,}90\text{ MB}$ transmitidos.
+\end{quote}
+
+\keywords{Reconhecimento de Padr\~oes \and Aprendizado Federado N\~ao-IID \and Geometria de Embeddings \and Dist\^ancia de Mahalanobis \and Estimador de Ledoit-Wolf \and Calibra\c{c}\~ao Probabil\'istica \and Detec\c{c}\~ao de Intrus\~ao \and CIC-IDS2017 \and CSE-CIC-IDS2018.}
+
+\vspace{0.6em}
+\begin{otherlanguage}{english}
+\begin{abstract}
+Deep learning-based Network Intrusion Detection Systems (NIDS) generally rely on centralizing large volumes of labeled network traffic across multiple organizations. Although Federated Learning (FL) enables collaborative training without exposing raw traffic captures, realistic cybersecurity deployments face severe statistical heterogeneity (Non-IID data) and infrastructural domain shifts. Most existing studies treat the federated neural network as an opaque classifier and report only global accuracy drops under \texttt{FedAvg}, leaving unexplored how federated aggregation deforms the geometry of intermediate latent representations (\textit{deep embeddings}) and degrades probability calibration. From a Pattern Recognition standpoint, this paper investigates the geometric and probabilistic effects of Non-IID federated learning over a unified, variance-filtered benchmark of $601,393$ network flows combining \textbf{CIC-IDS2017} and \textbf{CSE-CIC-IDS2018} ($d = 68$ active descriptors and $C = 7$ semantic attack macro-classes). Evaluating Dirichlet partitions $\text{Dir}_K(\alpha)$ ($\alpha \in \{1.0, 0.1\}$) and natural cross-year silos ($2017 \leftrightarrow 2018$), we show that severe heterogeneity ($\alpha = 0.1$) collapses the native \texttt{Softmax} head of \texttt{FedAvg} from $0.8989$ (centralized) to $0.2093$ Macro-F1, driving four attack classes to zero F1 while inflating Expected Calibration Error ($\text{ECE}$) $38.3$-fold ($0.0046 \to 0.1777$). Yet UMAP projections and distance-contrast diagnostics ($\text{RC} > 41$) demonstrate that the federated encoder preserves locally pure neighborhoods in $\mathbb{R}^{64}$. Decoupling the biased linear head and deploying classical distance-based classifiers ($k$-NN with Euclidean, Cosine, and Ledoit-Wolf shrinkage-regularized Mahalanobis metrics) restores Macro-F1 to $0.8454$--$0.8603$ ($+64.76$ percentage points), even under extreme label scarcity ($1\%$, or $80$ prototypes, reaching $0.7799$). Post-hoc Temperature Scaling reduces $\text{ECE}$ across all six federated regimes. Finally, validation on a real multi-process TCP/IP client-server cluster confirms full recovery ($0.1236 \to 0.8335$, peaking at $0.8338$) with a total communication budget of $88.96\text{ MB}$ across ten rounds.
+\end{abstract}
+\end{otherlanguage}
+
+% =========================================================================================
+% SEÇÃO 1: INTRODUÇÃO
+% =========================================================================================
+\section{Introdu\c{c}\~ao}
+\label{sec:introducao}
+
+A prote\c{c}\~ao de infraestruturas digitais contempor\^aneas depende cada vez mais da capacidade de identificar comportamentos an\^omalos em fluxos de rede de alta velocidade. Sistemas de Detec\c{c}\~ao de Intrus\~ao em Redes (\textit{Network Intrusion Detection Systems} -- NIDS) operam na fronteira entre a engenharia de redes e o Reconhecimento de Padr\~oes: capturam pacotes brutos, agregam sess\~oes bidirecionais em vetores num\'ericos $\mathbf{x} \in \mathbb{R}^d$ e decidem se determinado fluxo corresponde a opera\c{c}\~ao leg\'itima ou a uma tentativa de comprometimento, como nega\c{c}\~ao de servi\c{c}o distribu\'ida (DDoS), for\c{c}a bruta em servi\c{c}os de autentica\c{c}\~ao, comunica\c{c}\~ao de \textit{botnets}, varreduras de reconhecimento ou explora\c{c}\~oes de aplica\c{c}\~oes web \citep{sharafaldin2018, buczak2016}. Ao contr\'ario de detectores cl\'assicos baseados em assinaturas fixas, modelos de aprendizado de m\'aquina buscam capturar regularidades estat\'isticas que generalizem para varia\c{c}\~oes sutis de amea\c{c}as conhecidas. Essa transi\c{c}\~ao, contudo, esbarra em obst\'aculos pr\'oprios da seguran\c{c}a de redes que \citet{sommer2010} sintetizaram sob o conceito de lacuna sem\^antica (\textit{semantic gap}) e sob a fragilidade da hip\'otese de mundo fechado (\textit{closed world assumption}). Diferentemente de tarefas como filtragem de \textit{spam}, um detector de anomalias em tr\'afego real precisa lidar com um custo assim\'etrico de falsos alarmes e produzir sa\'idas interpret\'aveis para o operador de rede, sem supor que o conjunto de treinamento esgota todas as formas leg\'itimas de opera\c{c}\~ao.
+
+Contudo, o treinamento de modelos profundos competitivos exige volumes expressivos de exemplos rotulados que reflitam a diversidade real das amea\c{c}as em produ\c{c}\~ao. Uma \'unica institui\c{c}\~ao raramente observa, em janela curta de tempo, todas as variantes relevantes de ataques com massa cr\'itica suficiente para treinar um classificador robusto. A solu\c{c}\~ao imediata, reunir capturas de tr\'afego de v\'arias organiza\c{c}\~oes em um reposit\'orio central, esbarra em restri\c{c}\~oes jur\'idicas e operacionais severas. Fluxos de rede carregam metadados sens\'iveis sobre topologias internas, endere\c{c}amento, janelas de opera\c{c}\~ao e servi\c{c}os expostos, al\'em de frequentemente incorrerem em impedimentos impostos por legisla\c{c}\~oes de prote\c{c}\~ao de dados como a LGPD e o GDPR \citep{kairouz2021}.
+
+O Aprendizado Federado (\textit{Federated Learning} -- FL), formalizado por \citet{mcmahan2017} com o algoritmo \texttt{FedAvg}, surgiu justamente para contornar a exig\^encia de centraliza\c{c}\~ao. Nesse paradigma, $K$ participantes (como centros de opera\c{c}\~oes de seguran\c{c}a, filiais corporativas ou provedores regionais) mant\^em seus registros localmente, executam passos de otimiza\c{c}\~ao sobre suas pr\'oprias amostras e enviam a um servidor coordenador apenas os vetores de par\^ametros atualizados. O servidor agrega essas contribui\c{c}\~oes e redistribui o modelo global resultante para a rodada seguinte.
+
+Apesar de eliminar o compartilhamento direto dos fluxos brutos, a ado\c{c}\~ao de FL em ciberseguran\c{c}a introduz um obst\'aculo estat\'istico relevante: os dados distribu\'idos entre os participantes raramente s\~ao independentes e identicamente distribu\'idos (IID) \citep{zhao2018, campos2022}. Em cen\'arios reais de seguran\c{c}a, dois mecanismos de heterogeneidade atuam simultaneamente:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Desvio de distribui\c{c}\~ao de r\'otulos (\textit{label skew}) e desbalanceamento severo:} determinadas redes sofrem essencialmente ataques volum\'etricos, como \texttt{DDoS-HOIC} ou \texttt{DoS-Hulk}, enquanto outras registram incidentes de baixa volumetria e alta criticidade, como inje\c{c}\~ao SQL, \textit{Cross-Site Scripting} (XSS) ou infiltra\c{c}\~ao lateral. No pr\'oprio conjunto consolidado analisado neste estudo, a raz\~ao entre o tr\'afego benigno e a classe minorit\'aria \texttt{WebAttack} supera $148:1$.
+    \item \textbf{Mudan\c{c}a de dom\'inio temporal e infraestrutural (\textit{covariate} e \textit{domain shift}):} o perfil estat\'istico dos fluxos altera-se com a evolu\c{c}\~ao das topologias de rede e das pilhas de protocolo. A passagem do ambiente corporativo local do \textbf{CIC-IDS2017} para a infraestrutura em nuvem AWS do \textbf{CSE-CIC-IDS2018} \citep{sharafaldin2018, ring2019} modifica a distribui\c{c}\~ao marginal $P_k(\mathbf{x})$ mesmo quando o ataque pertence \`a mesma categoria sem\^antica.
+\end{enumerate}
+
+Levantamentos recentes sobre NIDS federado, como o de \citet{agrawal2022}, mostram que a literatura aplicada concentra-se em propor varia\c{c}\~oes arquiteturais ou novas regras de agrega\c{c}\~ao e em reportar apenas a queda de acur\'acia global diante de parti\c{c}\~oes heterog\^eneas. Tratar a rede neural como um bloco opaco deixa sem resposta quest\~oes elementares da teoria cl\'assica de Reconhecimento de Padr\~oes \citep{duda2001, bishop2006, theodoridis2009}. Quando o cabe\c{c}alho \texttt{Softmax} federado colapsa sob forte heterogeneidade estat\'istica, o extrator de caracter\'isticas realmente falhou em organizar o espa\c{c}o latente, ou o dano concentrou-se nos hiperplanos da camada linear de sa\'ida? Saber se a vizinhan\c{c}a local dos \textit{deep embeddings} permanece preservada e em que medida a agrega\c{c}\~ao de pesos distorce a calibra\c{c}\~ao das probabilidades emitidas define se um detector distribu\'ido \'e confi\'avel para operar em um SOC.
+
+\subsection{Quest\~oes de Pesquisa e Hip\'oteses}
+\label{subsec:rqs}
+
+Para responder a essas indaga\c{c}\~oes de forma sistem\'atica, este trabalho formula tr\^es Quest\~oes de Pesquisa ($\text{RQ}_1$ a $\text{RQ}_3$) e respectivas hip\'oteses empiricamente verific\'aveis:
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{$\text{RQ}_1$ (Deforma\c{c}\~ao geom\'etrica do espa\c{c}o latente e deriva inter-anual):} Como a intensifica\c{c}\~ao da heterogeneidade N\~ao-IID (controlada por $\alpha \in \{1{,}0;\, 0{,}1\}$ da distribui\c{c}\~ao de Dirichlet e pelos silos naturais de $2017$ e $2018$) altera a separabilidade global, o contraste de dist\^ancias e a deriva entre dom\'inios dos \textit{deep embeddings} em $\mathbb{R}^{64}$?
+    \emph{Hip\'otese $\mathcal{H}_1$:} O aumento da heterogeneidade fragmenta cada classe em m\'ultiplos sub-agrupamentos no espa\c{c}o latente, reduzindo a Raz\~ao Discriminante de Fisher ($\text{FDR}$) e o Coeficiente de Silhueta enquanto eleva o \'Indice de Davies-Bouldin ($\text{DBI}$); ainda assim, a vizinhan\c{c}a local imediata das amostras mant\'em-se preservada, sem colapso isotr\'opico de dist\^ancias.
+
+    \item \textbf{$\text{RQ}_2$ (Confiabilidade e calibra\c{c}\~ao probabil\'istica):} Redes neurais federadas treinadas sob severo desbalanceamento N\~ao-IID mant\^em estimativas probabil\'isticas confi\'aveis ou exibem superconfian\c{c}a sistem\'atica (\textit{overconfidence}) mesmo quando erram a classe do ataque?
+    \emph{Hip\'otese $\mathcal{H}_2$:} A diverg\^encia entre os pesos da \'ultima camada dos clientes produz \textit{logits} mal escalonados ap\'os a agrega\c{c}\~ao, elevando em mais de uma ordem de grandeza o Erro de Calibra\c{c}\~ao Esperado ($\text{ECE}$) e deteriorando o \textit{Brier Score}; contudo, a calibra\c{c}\~ao p\'os-hoc por \textit{Temperature Scaling} reduz consistentemente o $\text{ECE}$ em todos os cen\'arios federados.
+
+    \item \textbf{$\text{RQ}_3$ (Desacoplamento via classificadores cl\'assicos baseados em dist\^ancia):} A substitui\c{c}\~ao da camada \texttt{Softmax} federada por classificadores n\~ao param\'etricos baseados em dist\^ancia ($k$-NN Euclidiano, Cosseno e Mahalanobis regularizado por Ledoit-Wolf) sobre os mesmos \textit{deep embeddings} congelados recupera a detec\c{c}\~ao de classes minorit\'arias, inclusive sob escassez de prot\'otipos rotulados e em execu\c{c}\~ao distribu\'ida real sobre TCP/IP?
+    \emph{Hip\'otese $\mathcal{H}_3$:} Como o dano principal ocorre no cabe\c{c}alho linear (\textit{Classifier Head Drift}), classificadores locais de vizinhan\c{c}a operando sobre $f_\theta(\mathbf{x})$ acomodam naturalmente a estrutura multimodal induzida pelos silos e restauram o $\text{Macro-F1}$ para patamares pr\'oximos ao modelo centralizado, exigindo fra\c{c}\~oes reduzidas de exemplos rotulados e baixo custo de comunica\c{c}\~ao em rede.
+\end{itemize}
+
+\subsection{Principais Contribui\c{c}\~oes e Organiza\c{c}\~ao do Texto}
+
+As contribui\c{c}\~oes deste estudo abrangem quatro dimens\~oes integradas. Em primeiro lugar, estabelece-se um protocolo reproduz\'ivel de harmoniza\c{c}\~ao entre os conjuntos \textbf{CIC-IDS2017} ($8$ arquivos) e \textbf{CSE-CIC-IDS2018} ($9$ arquivos), consolidando $601.393$ fluxos v\'alidos em $68$ descritores ativos e $7$ macro-classes sem\^anticas, com particionamento estratificado por classe e ano. Em segundo lugar, apresenta-se uma formula\c{c}\~ao anal\'itica (incluindo uma proposi\c{c}\~ao formal sobre a supress\~ao de hiperplanos minorit\'arios sob \texttt{FedAvg}), acompanhada de auditoria geom\'etrica ($\text{FDR}$, Silhueta, $\text{DBI}$, $\text{RC}$, deriva inter-anual e proje\c{c}\~oes UMAP) e probabil\'istica ($\text{ECE}$, \textit{Brier Score}, diagramas de confiabilidade e \texorpdfstring{\textit{Temperature Scaling}}{Temperature Scaling}). Em terceiro lugar, conduz-se uma bateria de abla\c{c}\~oes detalhando o comportamento por fam\'ilia de ataque (com matrizes de confus\~ao), a sensibilidade \`a escassez de r\'otulos ($1\%$ a $100\%$), a estabilidade frente ao n\'umero de vizinhos $k \in \{1, \dots, 31\}$ e a converg\^encia rodada a rodada. Por fim, extrapola-se a simula\c{c}\~ao em mem\'oria por meio de uma implementa\c{c}\~ao distribu\'ida real cliente-servidor sobre \textit{sockets} TCP/IP com enquadramento bin\'ario de tensores e telemetria de banda (MB) e lat\^encia.
+
+O restante do artigo organiza-se da seguinte forma: a Se\c{c}\~ao~\ref{sec:trabalhos_relacionados} revisa criticamente a literatura em NIDS, aprendizado federado heterog\^eneo, geometria de representa\c{c}\~oes e calibra\c{c}\~ao; a Se\c{c}\~ao~\ref{sec:fundamentacao} desenvolve a fundamenta\c{c}\~ao te\'orica e demonstra resultados estruturais; a Se\c{c}\~ao~\ref{sec:metodo} detalha o m\'etodo proposto e a arquitetura TCP/IP; a Se\c{c}\~ao~\ref{sec:experimentos} apresenta os experimentos computacionais, a discuss\~ao aprofundada dos resultados e as amea\c{c}as \`a validade; a Se\c{c}\~ao~\ref{sec:conclusoes} sintetiza as conclus\~oes e linhas futuras; e a Se\c{c}\~ao~\ref{sec:reprodutibilidade} documenta integralmente a reprodutibilidade e o reposit\'orio p\'ublico do projeto.
+
+% =========================================================================================
+% SEÇÃO 2: TRABALHOS RELACIONADOS
+% =========================================================================================
+\section{Trabalhos Relacionados}
+\label{sec:trabalhos_relacionados}
+
+A investiga\c{c}\~ao proposta dialoga com quatro vertentes consolidadas da pesquisa em Reconhecimento de Padr\~oes e Aprendizado de M\'aquina: detec\c{c}\~ao de intrus\~oes baseada em aprendizado, otimiza\c{c}\~ao federada sob heterogeneidade, an\'alise geom\'etrica de espa\c{c}os latentes combinada a classificadores m\'etricos e calibra\c{c}\~ao de incerteza em redes profundas.
+
+\subsection{Detec\c{c}\~ao de Intrus\~ao em Redes e Desafios de Generaliza\c{c}\~ao}
+
+Em uma an\'alise cr\'itica sobre o emprego de aprendizado de m\'aquina em detec\c{c}\~ao de anomalias, \citet{sommer2010} apontaram que a seguran\c{c}a de redes imp\~oe restri\c{c}\~oes raramente encontradas em vis\~ao computacional ou processamento de texto. Ao modelar apenas o tr\'afego leg\'itimo sob a hip\'otese de mundo fechado, o sistema assume implicitamente que desvios estat\'isticos equivalem a ataques, ignorando que a variabilidade temporal das redes produz falsos positivos em taxas proibitivas para opera\c{c}\~ao cont\'inua. Soma-se a isso a lacuna sem\^antica: mesmo quando um modelo detecta uma anomalia real em registros de fluxo, alertas gen\'ericos sem contextualiza\c{c}\~ao de classe exigem esfor\c{c}o investigativo elevado do analista. Por essa raz\~ao, abordagens supervisionadas multiclasse e bem calibradas oferecem um caminho mais acion\'avel do que detectores bin\'arios puramente n\~ao supervisionados.
+
+Ao mapear m\'etodos de minera\c{c}\~ao de dados e aprendizado de m\'aquina aplicados \`a ciberseguran\c{c}a, abrangendo desde m\'aquinas de vetores de suporte \citep{cortes1995} e florestas aleat\'orias \citep{breiman2001} at\'e arquiteturas neurais, \citet{buczak2016} observaram que a qualidade e a representatividade dos conjuntos de dados constituem o principal gargalo para comparar algoritmos de forma justa. Visando superar as defici\^encias de bases legadas como DARPA98 e KDD'99, que sofriam com aus\^encia de diversidade de tr\'afego, falta de metadados e pacotes desatualizados, \citet{sharafaldin2018} projetaram o \textbf{CIC-IDS2017}. Os autores combinaram perfis comportamentais benignos (\textit{B-Profiles}) em cinco protocolos comuns com seis perfis de ataque modernos capturados ao longo de cinco dias, extraindo mais de $80$ atributos de fluxo bidirecional por meio do \texttt{CICFlowMeter} e validando a base frente a onze crit\'erios de qualidade. Essa linha foi posteriormente estendida para o ambiente em nuvem AWS no \textbf{CSE-CIC-IDS2018}.
+
+Em levantamento sistem\'atico sobre $34$ conjuntos de dados de NIDS baseados em pacotes e fluxos, \citet{ring2019} organizaram propriedades de avalia\c{c}\~ao alinhadas aos princ\'ipios FAIR (\textit{Findability, Accessibility, Interoperability, Reusability}) e evitaram atribuir uma pontua\c{c}\~ao \'unica por reconhecerem que a adequa\c{c}\~ao de uma base depende do cen\'ario experimental. Entre suas recomenda\c{c}\~oes expl\'icitas est\'a o uso do CIC-IDS2017 pela amplitude de cen\'arios de ataque, acompanhado da advert\^encia de que modelos avaliados em uma \'unica captura tendem a superestimar a pr\'opria capacidade de generaliza\c{c}\~ao. Embora a literatura utilize amplamente o CIC-IDS2017 e o CSE-CIC-IDS2018 de maneira isolada, poucos trabalhos enfrentam a harmoniza\c{c}\~ao estrutural de atributos e a mudan\c{c}a de dom\'inio (\textit{domain shift}) imposta pela transi\c{c}\~ao entre uma rede corporativa emulada e uma infraestrutura de nuvem.
+
+\subsection{Aprendizado Federado sob Dados N\~ao-IID e Aplica\c{c}\~oes em Seguran\c{c}a}
+
+Desde que \citet{mcmahan2017} formularam o algoritmo \texttt{FedAvg} para treinar redes profundas de forma descentralizada por meio de m\'ultiplas \'epocas locais de gradiente descendente estoc\'astico antes da m\'edia ponderada no servidor, a heterogeneidade estat\'istica revelou-se seu principal ponto de ruptura. \citet{zhao2018} demonstraram empiricamente que, sob parti\c{c}\~oes altamente enviesadas em que cada cliente observa apenas uma classe, a acur\'acia do \texttt{FedAvg} cai at\'e $11\%$ no MNIST, $51\%$ no CIFAR-10 e $55\%$ no conjunto de reconhecimento de comandos de voz (KWS). Os autores explicaram essa perda por meio da diverg\^encia de pesos (\textit{weight divergence}), limitando-a teoricamente em fun\c{c}\~ao da dist\^ancia \textit{Earth Mover's Distance} (EMD) entre a distribui\c{c}\~ao local de r\'otulos e a distribui\c{c}\~ao populacional, e propuseram mitigar o efeito com o compartilhamento global de $5\%$ dos dados. Embora eficaz em experimentos controlados, a troca de amostras brutas viola o princ\'ipio b\'asico de isolamento exigido em ambientes corporativos de seguran\c{c}a.
+
+Para mensurar a degrada\c{c}\~ao de forma cont\'inua sem recorrer a parti\c{c}\~oes bin\'arias r\'igidas, \citet{hsu2019} introduziram o particionamento sint\'etico por meio da distribui\c{c}\~ao de Dirichlet $\text{Dir}_K(\alpha)$ e mostraram que o uso de momento no servidor eleva a acur\'acia no CIFAR-10 de $30{,}1\%$ para $76{,}9\%$ nos regimes mais assim\'etricos. Paralelamente, duas fam\'ilias de algoritmos buscaram conter o afastamento dos modelos locais em rela\c{c}\~ao ao \'otimo global, fen\^omeno formalizado por \citet{karimireddy2020} como \textit{client-drift}. \citet{li2020fedprox} propuseram o \texttt{FedProx}, adicionando o termo proximal quadr\'atico $\frac{\mu}{2}\|\mathbf{w}_k - \mathbf{w}^{(r)}\|_2^2$ \`a fun\c{c}\~ao objetivo local e permitindo trabalho parcial de clientes lentos (\textit{stragglers}), o que estabilizou a converg\^encia e elevou a acur\'acia de teste em m\'edia $22\%$ em cen\'arios com $90\%$ de \textit{stragglers}. Em contraste, \citet{karimireddy2020} provaram limites inferiores mostrando que o \texttt{FedAvg} pode ser mais lento que o pr\'oprio SGD centralizado mesmo com gradientes exatos, argumentando que o \texttt{FedProx} n\~ao elimina o \textit{client-drift} assint\'otico; como alternativa, o algoritmo \texttt{SCAFFOLD} introduz vari\'aveis de controle (\textit{control variates}) no servidor e nos clientes para corrigir a vari\^ancia dos gradientes, acelerando a converg\^encia ao pre\c{c}o de dobrar o volume de par\^ametros transmitidos por rodada.
+
+Quando a heterogeneidade n\~ao decorre apenas do desbalanceamento de r\'otulos, mas de mudan\c{c}as na distribui\c{c}\~ao das pr\'oprias entradas entre dom\'inios f\'isicos (\textit{feature shift}), a agrega\c{c}\~ao padr\~ao falha mesmo sob termos proximais. \citet{li2021fedbn} definiram formalmente o \textit{feature shift} N\~ao-IID (englobando \textit{covariate shift} e \textit{concept shift}) e propuseram o \texttt{FedBN}, que mant\'em todas as camadas de \textit{Batch Normalization} atualizadas localmente em cada cliente e exclui seus par\^ametros da m\'edia no servidor. Os autores provaram no regime superparametrizado que o \texttt{FedBN} possui taxa de converg\^encia estritamente superior \`a do \texttt{FedAvg}, superando \texttt{FedAvg} e \texttt{FedProx} em bases multi-dom\'inio como Office-Caltech~10 e DomainNet. Contudo, a exclus\~ao completa das camadas de normaliza\c{c}\~ao dificulta a infer\^encia direta de um modelo global \'unico no servidor quando novos dom\'inios precisam ser avaliados sem ajuste fino local, motivando a adapta\c{c}\~ao adotada neste trabalho (Se\c{c}\~ao~\ref{subsec:arquitetura_neural}).
+
+Na fronteira espec\'ifica da ciberseguran\c{c}a, \citet{agrawal2022} revisaram arquiteturas de FL para detec\c{c}\~ao de intrus\~oes e destacaram quatro entraves abertos: sobrecarga de comunica\c{c}\~ao, ataques de envenenamento, vulnerabilidades em dispositivos restritos e elevadas taxas de falsos alarmes causadas por dados N\~ao-IID. De modo complementar, \citet{campos2022} avaliaram o comportamento do \texttt{FedAvg} e da fam\'ilia \texttt{Fed+} sobre o conjunto ToN\_IoT utilizando regress\~ao log\'istica multinomial na plataforma IBMFL, particionando os dados por endere\c{c}o IP de destino, por tipo de ataque e por entropia de Shannon. Um achado revelador do estudo de \citet{campos2022} \'e que, no particionamento natural por IP, clientes espec\'ificos (\textit{party~2} e \textit{party~8}) registraram precis\~ao e \textit{recall} nulos ($0{,}0000$) mesmo com acur\'acia aparente elevada devido \`a domin\^ancia de tr\'afego benigno. Esse resultado antecipa, em menor escala, o colapso seletivo de classes minorit\'arias diagnosticado e resolvido geometricamente no presente artigo, al\'em de evidenciar a necessidade de validar arquiteturas federadas fora de simula\c{c}\~oes em mem\'oria \'unica.
+
+\subsection{Desacoplamento de Representa\c{c}\~oes, Prot\'otipos e Classificadores M\'etricos}
+
+Investiga\c{c}\~oes recentes sobre a anatomia interna de redes neurais federadas revelam que a degrada\c{c}\~ao sob dados N\~ao-IID n\~ao atinge todas as camadas de forma uniforme. \citet{collins2021} formularam o algoritmo \texttt{FedRep}, separando o aprendizado global de uma representa\c{c}\~ao compartilhada de baixa dimens\~ao da atualiza\c{c}\~ao local de cabe\c{c}alhos lineares personalizados por cliente. Os autores provaram converg\^encia exponencialmente r\'apida para o subespa\c{c}o verdadeiro da representa\c{c}\~ao no caso linear e mostraram empiricamente que, ao contr\'ario do \texttt{FedAvg}, o \texttt{FedRep} beneficia-se monotonicamente de mais \'epocas locais sem sofrer sobreajuste do extrator. Em dire\c{c}\~ao complementar, \citet{luo2021} aplicaram \textit{Centered Kernel Alignment} (CKA) para medir a similaridade camada a camada entre modelos locais no CIFAR-10 sob $\text{Dir}(\alpha = 0{,}1)$. A medi\c{c}\~ao revelou que as camadas iniciais e intermedi\'arias mant\^em alta concord\^ancia funcional entre clientes, enquanto a camada de classifica\c{c}\~ao final exibe a menor similaridade de toda a rede e normas de pesos fortemente enviesadas pelas classes majorit\'arias locais. Para corrigir esse vi\'es de cabe\c{c}alho sem transmitir amostras brutas, \citet{luo2021} propuseram o \texttt{CCVR}, que estima uma mistura de Gaussianas por classe a partir das m\'edias e covari\^ancias locais e re-treina o classificador linear no servidor com representa\c{c}\~oes virtuais sint\'eticas. Os pr\'oprios autores observam, contudo, que a hip\'otese de normalidade unimodal adotada pelo \texttt{CCVR} pode falhar quando a heterogeneidade fragmenta classes em m\'ultiplos subgrupos n\~ao Gaussianos.
+
+Uma alternativa para dispensar o cabe\c{c}alho linear foi explorada por \citet{tan2022fedproto} no \texttt{FedProto}, no qual os clientes trocam apenas prot\'otipos de classe (m\'edias dos vetores de \textit{embedding} no espa\c{c}o latente) com o servidor e realizam infer\^encia por dist\^ancia Euclidiana ($L_2$) at\'e o prot\'otipo mais pr\'oximo. Embora reduza drasticamente o n\'umero de par\^ametros comunicados, o uso de um \'unico centr\'oide por classe herda a mesma limita\c{c}\~ao geom\'etrica diante de distribui\c{c}\~oes multimodais induzidas por silos distintos. Em contexto centralizado de detec\c{c}\~ao de amostras fora de distribui\c{c}\~ao (OOD) e ataques adversariais, \citet{lee2018mahalanobis} estabeleceram uma ponte te\'orica entre An\'alise Discriminante Gaussiana (GDA) e redes \texttt{Softmax}, mostrando que a dist\^ancia de Mahalanobis calculada sobre \textit{deep embeddings} com matriz de covari\^ancia compartilhada supera o escore \texttt{Softmax} na separa\c{c}\~ao de padr\~oes an\^omalos e adapta-se naturalmente ao aprendizado incremental de novas classes.
+
+O m\'etodo proposto neste artigo avan\c{c}a sobre essas tr\^es frentes ao diagnosticar que a heterogeneidade N\~ao-IID e o \textit{domain shift} inter-anual fragmentam cada fam\'ilia de ataque em m\'ultiplas sub-ilhas localmente puras em $\mathbb{R}^{64}$. Em vez de ajustar um classificador param\'etrico sobre Gaussianas virtuais unimodais como no \texttt{CCVR} ou resumir cada classe a um \'unico prot\'otipo como no \texttt{FedProto}, acoplamos o classificador n\~ao param\'etrico $k$-NN cl\'assico \citep{cover1967} ao estimador anal\'itico de encolhimento de covari\^ancia de \citet{ledoit2004}. Essa combina\c{c}\~ao contorna o mau condicionamento da matriz inversa em $\mathbb{R}^{64}$ sem exigir busca em grade e acomoda fronteiras arbitr\'arias multimodais sem re-treinar a rede neural.
+
+\subsection{Calibra\c{c}\~ao Probabil\'istica de Redes Neurais Profundas}
+
+A confiabilidade quantitativa das probabilidades emitidas por sistemas de predi\c{c}\~ao remonta ao escore quadr\'atico pr\'oprio proposto originalmente por \citet{brier1950} para verifica\c{c}\~ao de previs\~oes meteorol\'ogicas e ao escalonamento sigmoide param\'etrico introduzido por \citet{platt1999} para converter margens de SVMs em probabilidades a posteriori. Em uma avalia\c{c}\~ao emp\'irica abrangente sobre oito problemas de classifica\c{c}\~ao, \citet{niculescu2005} compararam o escalonamento de Platt e a regress\~ao isot\^onica sobre dez fam\'ilias de algoritmos, constatando que redes neurais rasas daquela gera\c{c}\~ao e \'arvores com \textit{bagging} j\'a produziam probabilidades naturalmente bem calibradas, ao passo que m\'etodos como Naive Bayes e \textit{boosting} sofriam distor\c{c}\~oes sigmoidais sistem\'aticas. Os autores mostraram ainda que o escalonamento de Platt resiste melhor ao sobreajuste em conjuntos de calibra\c{c}\~ao pequenos, enquanto a regress\~ao isot\^onica requer ao menos cerca de mil amostras de valida\c{c}\~ao para super\'a-lo.
+
+Esse diagn\'ostico mudou radicalmente com o advento de arquiteturas profundas modernas. \citet{guo2017} demonstraram em tarefas de vis\~ao computacional e processamento de linguagem natural que o aumento de profundidade, a largura de camadas, a redu\c{c}\~ao de \textit{weight decay} e o uso de \textit{Batch Normalization} tornam as redes neurais fortemente superconfiantes, degradando o Erro de Calibra\c{c}\~ao Esperado ($\text{ECE}$) mesmo enquanto a acur\'acia top-1 melhora. Ao comparar m\'etodos p\'os-hoc, \citet{guo2017} revelaram que o \textit{Temperature Scaling}, uma extens\~ao de par\^ametro \'unico $T > 0$ do m\'etodo de Platt, supera variantes matriciais e vetoriais muito mais flex\'iveis (que sofrem sobreajuste quando h\'a muitas classes) e preserva intacta a classifica\c{c}\~ao top-1 ao n\~ao alterar o m\'aximo da fun\c{c}\~ao \texttt{Softmax}. Apesar de sua relev\^ancia operacional para centros de opera\c{c}\~oes de seguran\c{c}a, nos quais limiares de confian\c{c}a governam bloqueios autom\'aticos, a literatura de aprendizado federado em NIDS praticamente ignora o impacto da agrega\c{c}\~ao N\~ao-IID sobre o $\text{ECE}$ e o \textit{Brier Score}, lacuna quantificada sistematicamente neste estudo.
+
+% === TABELA 1: QUADRO COMPARATIVO DA LITERATURA ===
+\begin{table}[htbp]
+\centering
+\caption{Quadro comparativo entre trabalhos representativos da literatura e a abordagem proposta neste artigo.}
+\label{tab:related_work}
+\vspace{0.3em}
+\small
+\begin{tabularx}{\textwidth}{l X c c c c c}
+\toprule
+\textbf{Estudo} & \textbf{Foco Principal} & \textbf{Multi-Dom.} & \textbf{Geom.} & \textbf{Calib.} & \textbf{M\'etrica} & \textbf{TCP} \\
+\midrule
+\citet{mcmahan2017} & Proposta do \texttt{FedAvg} (imagem/texto) & N\~ao & N\~ao & N\~ao & N\~ao & N\~ao \\
+\citet{li2020fedprox} & Regulariza\c{c}\~ao proximal (\texttt{FedProx}) & N\~ao & N\~ao & N\~ao & N\~ao & N\~ao \\
+\citet{luo2021} & Diagn\'ostico do vi\'es de cabe\c{c}alho (CCVR) & N\~ao & Parcial & N\~ao & N\~ao & N\~ao \\
+\citet{guo2017} & Calibra\c{c}\~ao e \texorpdfstring{\textit{Temperature Scaling}}{Temperature Scaling} (central.) & N\~ao & N\~ao & Sim & N\~ao & N\~ao \\
+\citet{lee2018mahalanobis} & Mahalanobis em \textit{deep embeddings} (central.) & N\~ao & Sim & N\~ao & Sim & N\~ao \\
+\citet{campos2022} & Avalia\c{c}\~ao de FL em NIDS/IoT (simulado) & N\~ao & N\~ao & N\~ao & N\~ao & N\~ao \\
+\midrule
+\textbf{Este Trabalho} & \textbf{Geometria, Mahalanobis-LW, ECE e TCP em NIDS} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} & \textbf{Sim} \\
+\bottomrule
+\end{tabularx}
+\vspace{0.2em}
+{\footnotesize \textit{Legenda:} \textbf{Multi-Dom.} = unifica\c{c}\~ao inter-anual (2017+2018); \textbf{Geom.} = auditoria geom\'etrica ($\text{FDR}$, Silhueta, $\text{DBI}$, $\text{RC}$, UMAP); \textbf{Calib.} = $\text{ECE}$, \textit{Brier} e \texorpdfstring{\textit{Temperature Scaling}}{Temperature Scaling}; \textbf{M\'etrica} = desacoplamento via $k$-NN/Mahalanobis-LW; \textbf{TCP} = valida\c{c}\~ao em processos cliente-servidor reais via \textit{sockets} TCP/IP.}
+\end{table}
+
+A Tabela~\ref{tab:related_work} sintetiza o posicionamento deste trabalho diante da literatura revisada, evidenciando o car\'ater integrado da an\'alise geom\'etrica, probabil\'istica, m\'etrica e de engenharia distribu\'ida.
+
+% =========================================================================================
+% SEÇÃO 3: FUNDAMENTAÇÃO TEÓRICA
+% =========================================================================================
+\section{Fundamenta\c{c}\~ao Te\'orica}
+\label{sec:fundamentacao}
+
+Esta se\c{c}\~ao re\'une o arcabou\c{c}o matem\'atico de Reconhecimento de Padr\~oes, estat\'istica multivariada e otimiza\c{c}\~ao distribu\'ida que sustenta o diagn\'ostico experimental e a solu\c{c}\~ao proposta.
+
+\subsection{Representa\c{c}\~ao de Padr\~oes, Decis\~ao Bayesiana e Classificadores de Vizinhan\c{c}a}
+
+Na teoria cl\'assica de decis\~ao estat\'istica descrita por \citet{duda2001}, \citet{bishop2006} e \citet{hastie2009}, um problema de classifica\c{c}\~ao multiclasse consiste em atribuir um vetor de atributos $\mathbf{x} \in \mathcal{X} \subseteq \mathbb{R}^d$ a uma classe $y \in \mathcal{Y} = \{0, 1, \dots, C-1\}$. Sob perda $0$-$1$, o classificador \'otimo de Bayes seleciona a classe que maximiza a probabilidade a posteriori:
+\begin{equation}
+    h^*(\mathbf{x}) = \arg\max_{c \in \mathcal{Y}} P(Y = c \mid \mathbf{X} = \mathbf{x}) = \arg\max_{c \in \mathcal{Y}} p(\mathbf{x} \mid Y = c)\, P(Y = c).
+    \label{eq:bayes}
+\end{equation}
+
+Na pr\'atica, a densidade condicional de classe $p(\mathbf{x} \mid Y = c)$ em espa\c{c}os tabulares de alta dimens\~ao \'e desconhecida e fortemente n\~ao-Gaussiana. Redes neurais profundas aproximam a posteriori diretamente por meio de uma composi\c{c}\~ao $\hat{\mathbf{p}}(\mathbf{x}) = \text{Softmax}(g_\phi(f_\theta(\mathbf{x})))$, em que o extrator n\~ao linear $f_\theta: \mathbb{R}^d \to \mathbb{R}^m$ mapeia os fluxos para um espa\c{c}o latente $\mathcal{Z} \subset \mathbb{R}^m$ e o cabe\c{c}alho $g_\phi(\mathbf{z}) = \mathbf{W}_\phi \mathbf{z} + \mathbf{b}_\phi$ induz fronteiras lineares por partes nesse espa\c{c}o.
+
+Em contraste, classificadores n\~ao param\'etricos baseados em vizinhan\c{c}a, como a regra dos $k$ vizinhos mais pr\'oximos ($k$-NN), estimam implicitamente as probabilidades locais a partir dos $k$ prot\'otipos mais pr\'oximos sob uma m\'etrica $D(\cdot, \cdot)$ \citep{cover1967, theodoridis2009}. Seja $\mathcal{N}_k(\mathbf{z}) \subset \mathcal{P}$ o conjunto dos $k$ prot\'otipos rotulados mais pr\'oximos de $\mathbf{z}$ em uma base de refer\^encia $\mathcal{P} = \{(\mathbf{z}_j, y_j)\}_{j=1}^{M}$. Na variante ponderada pelo inverso da dist\^ancia adotada neste estudo, a decis\~ao \'e dada por:
+\begin{equation}
+    \hat{y}_{\text{kNN}}(\mathbf{z}) = \arg\max_{c \in \mathcal{Y}} \sum_{(\mathbf{z}_j, y_j) \in \mathcal{N}_k(\mathbf{z})} \frac{\mathbb{I}(y_j = c)}{D(\mathbf{z}, \mathbf{z}_j) + \varepsilon},
+    \label{eq:knn_weighted}
+\end{equation}
+com $\varepsilon > 0$ suficientemente pequeno para evitar divis\~ao por zero. Como demonstrado por \citet{cover1967} no regime assint\'otico ($M \to \infty$), mesmo o classificador $1$-NN sem conhecimento pr\'evio das distribui\c{c}\~oes subjacentes possui taxa de erro limitada superiormente por $R \le R^*\!\left(2 - \frac{C}{C-1} R^*\right)$, onde $R^*$ \'e o erro \'otimo de Bayes, e sob as condi\c{c}\~oes de regularidade $k \to \infty$ e $k/M \to 0$ o estimador $k$-NN converge em probabilidade para $R^*$ sem pressupor convexidade ou unimodalidade global das classes.
+
+Al\'em do limite cl\'assico para $k = 1$, \citet{cover1967} demonstraram que os limites superiores assint\'oticos $\tilde{\rho}_k(R^*)$ para o classificador $k$-NN decrescem monotonicamente com o aumento de $k$, satisfazendo $R^* \le R_k \le \tilde{\rho}_k(R^*) \le \tilde{\rho}_{k-1}(R^*) \le \dots \le 2 R^*(1 - R^*)$. Sob a \'otica de vi\'es e vari\^ancia discutida por \citet{hastie2009}, o $1$-NN exibe vi\'es assintoticamente nulo quando o espa\c{c}o \'e densamente povoado, por\'em carrega o dobro da vari\^ancia de uma vari\'avel aleat\'oria de Bernoulli na fronteira de decis\~ao, pois incorpora simultaneamente a incerteza do ponto de consulta e a do \'unico prot\'otipo vizinho. Em contrapartida, como advertem \citet{duda2001}, no regime de amostra finita o erro emp\'irico $P_M(e)$ n\~ao decresce necessariamente de forma monot\^onica com $M$ e a converg\^encia pode tornar-se lenta \`a medida que a dimens\~ao cresce. A escolha de $k$ imp\~oe, portanto, um compromisso estrito entre reduzir a vari\^ancia da estimativa de probabilidade a posteriori e manter o raio da hiperesfera suficientemente pequeno para que $P(Y = c \mid \mathbf{z}') \approx P(Y = c \mid \mathbf{z})$ permane\c{c}a v\'alido, propriedade decisiva quando a heterogeneidade federada fragmenta uma mesma categoria de ataque em m\'ultiplas sub-ilhas disjuntas em $\mathbb{R}^m$.
+
+\subsection{Concentra\c{c}\~ao de Dist\^ancias em Alta Dimens\~ao e M\'etricas no Espa\c{c}o Latente}
+
+O desempenho de m\'etodos baseados em dist\^ancia em $\mathbb{R}^m$ ($m = 64$) exige cautela frente ao fen\^omeno da concentra\c{c}\~ao de dist\^ancias \citep{beyer1999, aggarwal2001}.
+
+\begin{definition}[Contraste Relativo de Dist\^ancia]
+\label{def:rc}
+Seja $\mathbf{z}_q \in \mathbb{R}^m$ um vetor de consulta e sejam $D_{\min}(\mathbf{z}_q) = \min_{j \neq q} D(\mathbf{z}_q, \mathbf{z}_j)$ e $D_{\max}(\mathbf{z}_q) = \max_{j \neq q} D(\mathbf{z}_q, \mathbf{z}_j)$ as dist\^ancias ao vizinho mais pr\'oximo e ao mais distante em uma amostra de avalia\c{c}\~ao. Define-se o Contraste Relativo m\'edio por:
+\begin{equation}
+    \mathrm{RC} = \frac{1}{N_q} \sum_{q=1}^{N_q} \frac{D_{\max}(\mathbf{z}_q) - D_{\min}(\mathbf{z}_q)}{D_{\min}(\mathbf{z}_q)}.
+    \label{eq:rc}
+\end{equation}
+\end{definition}
+
+\citet{beyer1999} demonstraram que, se a vari\^ancia relativa das dist\^ancias tende a zero com o crescimento da dimens\~ao $m$, isto \'e, $\lim_{m \to \infty} \operatorname{Var}\!\left(\|\mathbf{Z}_m\| / \mathbb{E}[\|\mathbf{Z}_m\|]\right) = 0$, ent\~ao para qualquer $\epsilon > 0$:
+\begin{equation}
+    \lim_{m \to \infty} P\!\left( \frac{D_{\max}^{(m)} - D_{\min}^{(m)}}{D_{\min}^{(m)}} \le \epsilon \right) = 1.
+    \label{eq:beyer}
+\end{equation}
+Quando a condi\c{c}\~ao da Equa\c{c}\~ao~(\ref{eq:beyer}) se instala, todos os pontos tornam-se aproximadamente equidistantes e o conceito de ``vizinho mais pr\'oximo'' perde poder discriminativo. A extens\~ao formal de \citet{aggarwal2001} para normas $L_k$ arbitr\'arias esclarece por que a geometria m\'etrica de $\mathbb{R}^m$ depende criticamente do expoente empregado: pelo Lema~2 e pelo Corol\'ario~2 de sua an\'alise, a diferen\c{c}a esperada entre a maior e a menor dist\^ancia a um ponto de consulta escala \`a taxa assint\'otica $m^{1/k - 1/2}$ independentemente da distribui\c{c}\~ao subjacente (divergindo para Manhattan com $k = 1$, mantendo-se limitada por constantes para a norma Euclidiana com $k = 2$ e convergindo para zero para $k \ge 3$), enquanto o contraste relativo decai proporcionalmente a $(2k + 1)^{-1/2}$ (sendo melhor preservado por normas de menor ordem ou fracion\'arias $L_f$, $f \in (0, 1)$).
+
+Em contrapartida, ao analisarem empiricamente um espa\c{c}o de $64$ dimens\~oes oriundo de redu\c{c}\~ao por componentes principais, \citet{beyer1999} demonstraram que a perda de contraste ocorre de forma severa quando as amostras se dispersam de maneira quase isotr\'opica, mas \'e contornada sempre que os dados residem em subvariedades intr\'insecas de baixa dimens\~ao ou formam agrupamentos bem estruturados. Nesse caso, a fun\c{c}\~ao de densidade das dist\^ancias torna-se bimodal, separando vizinhos intragrupo dos demais pontos da variedade e mantendo o contraste relativo elevado ($\mathrm{RC} \gg 1$), exatamente a hip\'otese testada neste artigo sobre os \textit{deep embeddings} federados em $\mathbb{R}^{64}$.
+
+Neste trabalho comparam-se tr\^es geometrias distintas sobre os \textit{embeddings} padronizados $\tilde{\mathbf{z}} \in \mathbb{R}^{64}$:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Dist\^ancia Euclidiana ($L_2$):} $D_{\mathrm{Euc}}(\mathbf{u}, \mathbf{v}) = \|\mathbf{u} - \mathbf{v}\|_2$, invariante a rota\c{c}\~oes ortogonais, por\'em sens\'ivel a diferen\c{c}as de vari\^ancia e correla\c{c}\~oes lineares entre coordenadas latentes.
+    \item \textbf{Dist\^ancia de Cosseno:} $D_{\mathrm{Cos}}(\mathbf{u}, \mathbf{v}) = 1 - \frac{\mathbf{u}^\top \mathbf{v}}{\|\mathbf{u}\|_2 \|\mathbf{v}\|_2}$, que projeta os \textit{embeddings} sobre a hiperesfera unit\'aria $\mathbb{S}^{m-1}$, tornando a compara\c{c}\~ao imune a varia\c{c}\~oes de norma radial induzidas pela escala dos pesos federados.
+    \item \textbf{Dist\^ancia de Mahalanobis \citep{mahalanobis1936}:} incorpora a estrutura de covari\^ancia global $\boldsymbol{\Sigma} \succ 0$ do espa\c{c}o latente:
+    \begin{equation}
+        D_{\mathrm{Maha}}(\mathbf{u}, \mathbf{v}; \boldsymbol{\Sigma}) = \sqrt{(\mathbf{u} - \mathbf{v})^\top \boldsymbol{\Sigma}^{-1} (\mathbf{u} - \mathbf{v})}.
+        \label{eq:maha_def}
+    \end{equation}
+\end{enumerate}
+
+\subsection{Regulariza\c{c}\~ao de Covari\^ancia de Ledoit-Wolf e Branqueamento Espectral}
+
+Em dimens\~oes intermedi\'arias ou altas ($m = 64$), especialmente sob regimes de escassez de prot\'otipos rotulados ($M \approx 80$ a $800$), a matriz de covari\^ancia amostral $\mathbf{S} = \frac{1}{M-1} \sum_{j=1}^{M} (\tilde{\mathbf{z}}_j - \bar{\mathbf{z}})(\tilde{\mathbf{z}}_j - \bar{\mathbf{z}})^\top$ sofre dispers\~ao severa nos autovalores extremos: os maiores autovalores s\~ao superestimados e os menores aproximam-se de zero, tornando $\mathbf{S}^{-1}$ numericamente inst\'avel ou singular \citep{ledoit2004, hastie2009}.
+
+A necessidade de regulariza\c{c}\~ao em $\mathbb{R}^{64}$ decorre de uma propriedade espectral exata da matriz de covari\^ancia amostral $\mathbf{S}$ demonstrada por \citet{ledoit2004}. Sob a norma de Frobenius escalonada $\|\mathbf{A}\|_m^2 = \operatorname{Tr}(\mathbf{A}\mathbf{A}^\top)/m$, a m\'edia global dos autovalores populacionais $\lambda_i$ coincide com a esperan\c{c}a da m\'edia dos autovalores amostrais $l_i$, isto \'e, $\nu_0 = \frac{1}{m}\sum_{i=1}^{m}\lambda_i = \frac{1}{m}\sum_{i=1}^{m}\mathbb{E}[l_i]$. Pelo Lema~2.1 de \citet{ledoit2004}, essa identidade implica a decomposi\c{c}\~ao ortogonal de dispers\~oes:
+\begin{equation}
+    \frac{1}{m}\sum_{i=1}^{m}\mathbb{E}\!\left[(l_i - \nu_0)^2\right] = \frac{1}{m}\sum_{i=1}^{m}(\lambda_i - \nu_0)^2 + \mathbb{E}\!\left[\|\mathbf{S} - \boldsymbol{\Sigma}\|_m^2\right].
+    \label{eq:lw_spectral}
+\end{equation}
+A vari\^ancia de estima\c{c}\~ao $\mathbb{E}[\|\mathbf{S} - \boldsymbol{\Sigma}\|_m^2]$ infla sistematicamente a dispers\~ao do espectro amostral em torno de $\nu_0$, enviesando os maiores autovalores para cima e comprimindo os menores em dire\c{c}\~ao a zero. Sob a assint\'otica geral de Kolmogorov, em que a dimens\~ao $m$ e o n\'umero de prot\'otipos $M$ crescem mantendo limitada a raz\~ao $c = m/M \le K_1$, resultados da teoria de matrizes aleat\'orias mostram que o menor autovalor amostral aproxima-se de $(1 - \sqrt{c})^2 \lambda_{\min}(\boldsymbol{\Sigma})$ quando $c$ aproxima-se da unidade, degradando severamente o n\'umero de condicionamento de $\mathbf{S}^{-1}$.
+
+Para resolver esse problema de forma fechada e livre de busca em grade, adota-se o estimador de encolhimento linear (\textit{shrinkage}) de \citet{ledoit2004}:
+\begin{equation}
+    \hat{\boldsymbol{\Sigma}}_{\mathrm{LW}} = (1 - \lambda^*) \mathbf{S} + \lambda^* \nu \mathbf{I}_m, \qquad \nu = \frac{\operatorname{Tr}(\mathbf{S})}{m},
+    \label{eq:lw_cov}
+\end{equation}
+onde o coeficiente anal\'itico \'otimo $\lambda^* \in [0, 1]$ (Teorema~2.1 de \citet{ledoit2004}) projeta $\boldsymbol{\Sigma}$ no subespa\c{c}o gerado por $\mathbf{I}_m$ e $\mathbf{S}$, minimizando o risco quadr\'atico esperado em norma de Frobenius $\mathbb{E}\!\left[\|\hat{\boldsymbol{\Sigma}}_{\mathrm{LW}} - \boldsymbol{\Sigma}\|_F^2\right]$ e garantindo (Teorema~3.5) que o n\'umero de condicionamento da matriz regularizada permane\c{c}a limitado em probabilidade.
+
+\begin{proposition}[Equival\^encia Espectral entre Mahalanobis-LW e Branqueamento Euclidiano]
+\label{prop:whitening}
+Seja $\hat{\boldsymbol{\Sigma}}_{\mathrm{LW}} \in \mathbb{R}^{m \times m}$ sim\'etrica definida positiva com matriz de precis\~ao $\boldsymbol{\Omega} = \hat{\boldsymbol{\Sigma}}_{\mathrm{LW}}^{-1}$ e decomposi\c{c}\~ao espectral $\boldsymbol{\Omega} = \mathbf{V} \boldsymbol{\Lambda} \mathbf{V}^\top$, onde $\mathbf{V}^\top \mathbf{V} = \mathbf{I}_m$ e $\boldsymbol{\Lambda} = \operatorname{diag}(\gamma_1, \dots, \gamma_m)$ com $\gamma_i > 0$. Definindo o operador de branqueamento sim\'etrico $\mathbf{W}_{\mathrm{LW}} = \mathbf{V} \boldsymbol{\Lambda}^{1/2} \mathbf{V}^\top$, tem-se, para quaisquer $\mathbf{u}, \mathbf{v} \in \mathbb{R}^m$:
+\begin{equation}
+    D_{\mathrm{Maha-LW}}(\mathbf{u}, \mathbf{v}) = \|\mathbf{W}_{\mathrm{LW}}\mathbf{u} - \mathbf{W}_{\mathrm{LW}}\mathbf{v}\|_2.
+    \label{eq:whitening_eq}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Como $\mathbf{W}_{\mathrm{LW}}$ \'e sim\'etrica ($\mathbf{W}_{\mathrm{LW}}^\top = \mathbf{W}_{\mathrm{LW}}$) e $\mathbf{V}^\top \mathbf{V} = \mathbf{I}_m$, segue diretamente que:
+\begin{align}
+    \|\mathbf{W}_{\mathrm{LW}}\mathbf{u} - \mathbf{W}_{\mathrm{LW}}\mathbf{v}\|_2^2
+    &= (\mathbf{u} - \mathbf{v})^\top \mathbf{W}_{\mathrm{LW}}^\top \mathbf{W}_{\mathrm{LW}} (\mathbf{u} - \mathbf{v}) \nonumber \\
+    &= (\mathbf{u} - \mathbf{v})^\top \mathbf{V} \boldsymbol{\Lambda}^{1/2} \mathbf{V}^\top \mathbf{V} \boldsymbol{\Lambda}^{1/2} \mathbf{V}^\top (\mathbf{u} - \mathbf{v}) \nonumber \\
+    &= (\mathbf{u} - \mathbf{v})^\top \mathbf{V} \boldsymbol{\Lambda} \mathbf{V}^\top (\mathbf{u} - \mathbf{v})
+    = (\mathbf{u} - \mathbf{v})^\top \hat{\boldsymbol{\Sigma}}_{\mathrm{LW}}^{-1} (\mathbf{u} - \mathbf{v}).
+\end{align}
+Extraindo a raiz quadrada positiva de ambos os lados obt\'em-se a Equa\c{c}\~ao~(\ref{eq:whitening_eq}).
+\end{proof}
+
+A Proposi\c{c}\~ao~\ref{prop:whitening} traz um benef\'icio computacional imediato: basta projetar os $M$ prot\'otipos e os $N_{\mathrm{test}}$ vetores de consulta uma \'unica vez por meio de $\mathbf{W}_{\mathrm{LW}}$ (complexidade $O(m^3 + (M + N_{\mathrm{test}})m^2)$) e, em seguida, utilizar buscas $k$-NN Euclidianas vetorizadas e paralelizadas sobre os vetores branqueados, reduzindo ordens de grandeza no tempo de infer\^encia em rela\c{c}\~ao ao c\'alculo repetido de formas quadr\'aticas.
+
+\subsection{M\'etricas Geom\'etricas do Espa\c{c}o Latente e Proje\c{c}\~ao via UMAP}
+
+Para medir objetivamente a deformidade imposta ao espa\c{c}o latente $\mathbf{Z} \in \mathbb{R}^{N_{\mathrm{eval}} \times m}$, combinam-se quatro indicadores complementares da literatura de Reconhecimento de Padr\~oes:
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Raz\~ao Discriminante de Fisher Multiclasse ($\mathrm{FDR}$)} \citep{fisher1936, duda2001}: generaliza o crit\'erio de Fisher comparando o tra\c{c}o da matriz de dispers\~ao entre classes $\mathbf{S}_B$ ao tra\c{c}o da matriz de dispers\~ao intraclasse $\mathbf{S}_W$:
+    \begin{equation}
+        \mathrm{FDR} = \frac{\operatorname{Tr}(\mathbf{S}_B)}{\operatorname{Tr}(\mathbf{S}_W)} = \frac{\sum_{c=0}^{C-1} N_c \|\boldsymbol{\mu}_c - \boldsymbol{\mu}\|_2^2}{\sum_{c=0}^{C-1} \sum_{i: y_i = c} \|\mathbf{z}_i - \boldsymbol{\mu}_c\|_2^2},
+        \label{eq:fdr}
+    \end{equation}
+    onde $\boldsymbol{\mu}_c$ \'e o centr\'oide da classe $c$ e $\boldsymbol{\mu}$ \'e o centr\'oide global.
+
+    \item \textbf{Coeficiente de Silhueta ($S$)} \citep{rousseeuw1987}: para cada ponto $\mathbf{z}_i$ pertencente \`a classe $c$, compara a dist\^ancia m\'edia intragrupo $a_i$ com a menor dist\^ancia m\'edia a qualquer outra classe $b_i = \min_{c' \neq c} \frac{1}{N_{c'}} \sum_{j: y_j = c'} \|\mathbf{z}_i - \mathbf{z}_j\|_2$:
+    \begin{equation}
+        S = \frac{1}{N_{\mathrm{eval}}} \sum_{i=1}^{N_{\mathrm{eval}}} \frac{b_i - a_i}{\max(a_i, b_i)} \in [-1, 1].
+        \label{eq:silhouette}
+    \end{equation}
+
+    \item \textbf{\'Indice de Davies-Bouldin ($\mathrm{DBI}$)} \citep{davies1979}: quantifica a sobreposi\c{c}\~ao m\'edia entre cada classe e sua vizinha mais pr\'oxima, sendo $\sigma_c = \frac{1}{N_c}\sum_{i: y_i = c} \|\mathbf{z}_i - \boldsymbol{\mu}_c\|_2$:
+    \begin{equation}
+        \mathrm{DBI} = \frac{1}{C} \sum_{c=0}^{C-1} \max_{c' \neq c} \left( \frac{\sigma_c + \sigma_{c'}}{\|\boldsymbol{\mu}_c - \boldsymbol{\mu}_{c'}\|_2} \right).
+        \label{eq:dbi}
+    \end{equation}
+
+    \item \textbf{Deriva Latente Inter-Anual ($\Delta_{\mathrm{drift}}^{17 \leftrightarrow 18}$):} mede o deslocamento m\'edio entre os centr\'oides de uma mesma fam\'ilia de ataque capturada em $2017$ (rede local) e em $2018$ (nuvem AWS):
+    \begin{equation}
+        \Delta_{\mathrm{drift}}^{17 \leftrightarrow 18} = \frac{1}{|\mathcal{C}_{17,18}|} \sum_{c \in \mathcal{C}_{17,18}} \|\boldsymbol{\mu}_{c,2017} - \boldsymbol{\mu}_{c,2018}\|_2.
+        \label{eq:drift}
+    \end{equation}
+\end{enumerate}
+
+Como m\'etricas baseadas em centr\'oide \'unico penalizam agrupamentos multimodais, a auditoria num\'erica \'e complementada pela proje\c{c}\~ao topol\'ogica via \textbf{UMAP} (\textit{Uniform Manifold Approximation and Projection}) \citep{mcinnes2018}. Em contraste com o t-SNE de \citet{vandermaaten2008}, que atenua o problema de aglomera\c{c}\~ao (\textit{crowding problem}) com uma distribui\c{c}\~ao $t$ de Student de caudas pesadas mas otimiza uma diverg\^encia de Kullback-Leibler com foco estritamente local, o UMAP fundamenta-se em geometria Riemanniana e topologia alg\'ebrica. Assumindo distribui\c{c}\~ao uniforme sobre uma variedade Riemanniana local, o algoritmo normaliza as dist\^ancias em fun\c{c}\~ao do primeiro vizinho ($\rho_i$) e de uma escala suavizada ($\sigma_i$) calibrada para manter fixa a cardinalidade difusa em $\log_2(k)$, unificando os conjuntos simpliciais difusos locais pela t-conorma probabil\'istica $\mathbf{B} = \mathbf{A} + \mathbf{A}^\top - \mathbf{A} \circ \mathbf{A}^\top$ e minimizando a entropia cruzada difusa do grafo simetrizado.
+
+A interpreta\c{c}\~ao conjunta das proje\c{c}\~oes UMAP e dos \'indices geom\'etricos em $\mathbb{R}^{64}$ exige aten\c{c}\~ao \`as hip\'oteses estruturais de cada ferramenta. Como advertem \citet{mcinnes2018}, a hip\'otese de densidade uniforme tende a equalizar visualmente a densidade aparente entre regi\~oes populosas (como \texttt{Benign}) e esparsas (como \texttt{WebAttack}), al\'em de introduzir arestas de \textit{reverse-nearest-neighbors} que privilegiam a preserva\c{c}\~ao topol\'ogica local em detrimento da fidelidade m\'etrica de longo alcance. De modo an\'alogo, \citet{rousseeuw1987} observa que o Coeficiente de Silhueta pressup\~oe agrupamentos aproximadamente esf\'ericos e unimodais, enquanto \citet{davies1979} mostram que sua raz\~ao de dispers\~ao para $p = q = 2$ equivale ao rec\'iproco da medida cl\'assica de similaridade de Fisher entre centr\'oides. Por essa raz\~ao, a queda simult\^anea da Silhueta e o aumento do $\mathrm{DBI}$ sob heterogeneidade N\~ao-IID refletem o desdobramento de uma mesma classe em sub-ilhas multimodais distantes, sem implicar perda de pureza nas vizinhan\c{c}as locais.
+
+\subsection{Otimiza\c{c}\~ao Federada e An\'alise do \texorpdfstring{\textit{Classifier Head Drift}}{Classifier Head Drift}}
+
+Considere $K$ clientes com conjuntos privados $\mathcal{D}_1, \dots, \mathcal{D}_K$, tamanhos $n_k = |\mathcal{D}_k|$ e total $N_{\mathrm{tr}} = \sum_{k=1}^K n_k$. O objetivo global do Aprendizado Federado consiste em minimizar o risco emp\'irico ponderado:
+\begin{equation}
+    \min_{\mathbf{w} = (\theta, \phi)} F(\mathbf{w}) = \sum_{k=1}^{K} \frac{n_k}{N_{\mathrm{tr}}} F_k(\mathbf{w}), \qquad F_k(\mathbf{w}) = \frac{1}{n_k} \sum_{(\mathbf{x}_i, y_i) \in \mathcal{D}_k} \mathcal{L}_{\mathrm{CE}}\!\left(g_\phi(f_\theta(\mathbf{x}_i)), y_i\right).
+    \label{eq:fl_obj}
+\end{equation}
+Na rodada $r$, cada cliente resolve localmente o problema regularizado \citep{mcmahan2017, li2020fedprox}:
+\begin{equation}
+    \min_{\mathbf{w}_k} \mathcal{J}_k(\mathbf{w}_k; \mathbf{w}^{(r)}) = F_k(\mathbf{w}_k) + \frac{\mu}{2} \|\mathbf{w}_k - \mathbf{w}^{(r)}\|_2^2,
+    \label{eq:fedprox_obj}
+\end{equation}
+obtendo-se o \texttt{FedAvg} quando $\mu = 0$ e o \texttt{FedProx} quando $\mu > 0$. Ao final das $E$ \'epocas locais, o servidor executa $\mathbf{w}^{(r+1)} = \sum_{k=1}^{K} \frac{n_k}{N_{\mathrm{tr}}} \mathbf{w}_k^{(r, E)}$.
+
+Para compreender formalmente por que a camada \texttt{Softmax} entra em colapso completo em classes minorit\'arias sob parti\c{c}\~oes $\text{Dir}_K(\alpha)$ com $\alpha = 0{,}1$, estabelece-se a proposi\c{c}\~ao a seguir.
+
+\begin{proposition}[Supress\~ao de Hiperplanos Minorit\'arios na Agrega\c{c}\~ao Linear \texttt{FedAvg}]
+\label{prop:head_drift}
+Seja $g_\phi(\mathbf{z}) = \mathbf{W}_\phi \mathbf{z} + \mathbf{b}_\phi$ a camada linear de classifica\c{c}\~ao, com linha $\mathbf{w}_{\phi,c}^\top \in \mathbb{R}^{1 \times m}$ e vi\'es $b_{\phi,c} \in \mathbb{R}$ associados a uma classe minorit\'aria $c$. Suponha que a classe $c$ esteja ausente em um subconjunto dominante de clientes $\mathcal{K}_{-c} = \{k : n_{k,c} = 0\}$ cuja fra\c{c}\~ao amostral total $\rho_{-c} = \sum_{k \in \mathcal{K}_{-c}} \frac{n_k}{N_{\mathrm{tr}}}$ aproxima-se de $1$. Ent\~ao, sob um passo de descida de gradiente local com taxa $\eta > 0$ sobre a perda de entropia cruzada:
+\begin{enumerate}[leftmargin=1.5em]
+    \item Em todo cliente $k \in \mathcal{K}_{-c}$, o gradiente do vi\'es satisfaz $\frac{\partial F_k}{\partial b_{\phi,c}} = \frac{1}{n_k}\sum_{i \in \mathcal{D}_k} \hat{p}_{i,c} > 0$, for\c{c}ando estritamente a redu\c{c}\~ao de $b_{\phi,c}^{(k)}$ e o afastamento de $\mathbf{w}_{\phi,c}^{(k)}$ na dire\c{c}\~ao oposta aos \textit{embeddings} locais.
+    \item Na agrega\c{c}\~ao global do servidor, o deslocamento l\'iquido do vi\'es satisfaz:
+    \begin{equation}
+        b_{\phi,c}^{(r+1)} - b_{\phi,c}^{(r)} = \eta \left[ \sum_{k \notin \mathcal{K}_{-c}} \frac{n_k}{N_{\mathrm{tr}}} \left( \pi_{k,c} - \bar{p}_{k,c} \right) - \sum_{k \in \mathcal{K}_{-c}} \frac{n_k}{N_{\mathrm{tr}}} \bar{p}_{k,c} \right],
+        \label{eq:bias_suppression}
+    \end{equation}
+    onde $\pi_{k,c} = n_{k,c}/n_k$ \'e a propor\c{c}\~ao local da classe $c$ e $\bar{p}_{k,c} = \frac{1}{n_k}\sum_{i \in \mathcal{D}_k} \hat{p}_{i,c}$ \'e a probabilidade m\'edia atribu\'ida \`a classe $c$. Quando $\pi_c = \sum_k \frac{n_k}{N_{\mathrm{tr}}}\pi_{k,c} \ll \rho_{-c}\,\bar{p}_{-c}$, o termo negativo domina cumulativamente ao longo das rodadas, comprimindo o \textit{logit} $u_{i,c}$ abaixo do \textit{logit} da classe majorit\'aria (\texttt{Benign}) e zerando o \textit{recall} da classe $c$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Para uma amostra $(\mathbf{x}_i, y_i)$ com probabilidade predita $\hat{\mathbf{p}}_i = \text{Softmax}(\mathbf{W}_\phi \mathbf{z}_i + \mathbf{b}_\phi)$, a derivada da entropia cruzada $\mathcal{L}_{\mathrm{CE}}(\mathbf{u}_i, y_i) = -\log \hat{p}_{i, y_i}$ em rela\c{c}\~ao ao \textit{logit} $u_{i,c}$ \'e $\frac{\partial \mathcal{L}_{\mathrm{CE}}}{\partial u_{i,c}} = \hat{p}_{i,c} - \mathbb{I}(y_i = c)$. Logo, para qualquer cliente $k$:
+\begin{equation}
+    \frac{\partial F_k}{\partial b_{\phi,c}} = \frac{1}{n_k} \sum_{i \in \mathcal{D}_k} \left(\hat{p}_{i,c} - \mathbb{I}(y_i = c)\right) = \bar{p}_{k,c} - \pi_{k,c}, \qquad
+    \frac{\partial F_k}{\partial \mathbf{w}_{\phi,c}} = \frac{1}{n_k} \sum_{i \in \mathcal{D}_k} \left(\hat{p}_{i,c} - \mathbb{I}(y_i = c)\right) \mathbf{z}_i.
+\end{equation}
+Em todo cliente $k \in \mathcal{K}_{-c}$, tem-se $\pi_{k,c} = 0$ e $\hat{p}_{i,c} \in (0, 1)$, donde $\frac{\partial F_k}{\partial b_{\phi,c}} = \bar{p}_{k,c} > 0$, implicando $b_{\phi,c}^{(k)} = b_{\phi,c}^{(r)} - \eta \bar{p}_{k,c} < b_{\phi,c}^{(r)}$. Substituindo a atualiza\c{c}\~ao local $b_{\phi,c}^{(k)} = b_{\phi,c}^{(r)} - \eta(\bar{p}_{k,c} - \pi_{k,c})$ na regra de agrega\c{c}\~ao $b_{\phi,c}^{(r+1)} = \sum_{k=1}^K \frac{n_k}{N_{\mathrm{tr}}} b_{\phi,c}^{(k)}$ e separando os somat\'orios entre $k \notin \mathcal{K}_{-c}$ e $k \in \mathcal{K}_{-c}$, obt\'em-se exatamente a Equa\c{c}\~ao~(\ref{eq:bias_suppression}). Com m\'ultiplas \'epocas locais ($E > 1$), esse efeito acumula-se de forma n\~ao linear, suprimindo sistematicamente a fronteira de decis\~ao de classes minorit\'arias ausentes na maior parte dos silos.
+\end{proof}
+
+O ponto central da Proposi\c{c}\~ao~\ref{prop:head_drift}, corroborado experimentalmente por \citet{luo2021} e \citet{collins2021}, \'e que esse cancelamento destrutivo incide de maneira desproporcional sobre $(\mathbf{W}_\phi, \mathbf{b}_\phi)$, enquanto o extrator profundo $f_\theta(\mathbf{x})$ continua recebendo gradientes ricos das m\'ultiplas classes presentes em cada cliente para diferenciar assinaturas estat\'isticas de fluxos de rede no espa\c{c}o latente $\mathbb{R}^{64}$.
+
+Do ponto de vista da teoria de otimiza\c{c}\~ao distribu\'ida, a incapacidade do termo proximal do \texttt{FedProx} em restaurar por si s\'o o cabe\c{c}alho \texttt{Softmax} sob heterogeneidade severa tamb\'em encontra respaldo nos limites inferiores estabelecidos por \citet{karimireddy2020} e na an\'alise de inconsist\^encia de objetivo sintetizada por \citet{kairouz2021}. Sob a hip\'otese de dissimilaridade limitada de gradientes $(G, B)$-BGD, o Teorema~II de \citet{karimireddy2020} prova que, mesmo com gradientes exatos ($\sigma = 0$) e participa\c{c}\~ao integral dos clientes, o \texttt{FedAvg} incorre em um erro residual m\'inimo de $\Omega(G^2/(\mu_{\mathrm{sc}} R^2))$ (para fun\c{c}\~oes $\mu_{\mathrm{sc}}$-fortemente convexas) devido ao \textit{client-drift} em dire\c{c}\~ao \`a m\'edia dos \'otimos locais $\frac{1}{K}\sum_k \mathbf{w}_k^\star$ em vez do \'otimo global $\mathbf{w}^\star$. Por sua vez, a garantia de decr\'escimo esperado do \texttt{FedProx} (Teorema~4 e Observa\c{c}\~ao~5 de \citet{li2020fedprox}) exige a condi\c{c}\~ao $\gamma B < 1$, vinculando a inexatid\~ao das sub-itera\c{c}\~oes locais \`a dissimilaridade $B$. Quando a heterogeneidade se agrava para $\alpha = 0{,}1$ ou assume a forma de \textit{feature shift} inter-anual nos silos naturais, a magnitude de $G$ e $B$ viola o regime favor\'avel da penaliza\c{c}\~ao proximal, explicando por que o \texttt{FedProx} atenua apenas parcialmente o colapso do \texttt{Softmax}.
+
+\subsection{Calibra\c{c}\~ao Probabil\'istica e Preserva\c{c}\~ao de Ordem no \textit{Temperature Scaling}}
+
+Um classificador probabil\'istico \'e dito perfeitamente calibrado quando a confian\c{c}a atribu\'ida \`a predi\c{c}\~ao coincide com a frequ\^encia emp\'irica de acerto: $P(\hat{Y} = Y \mid \hat{P} = p) = p$ para todo $p \in [0, 1]$ \citep{guo2017}. Particionando $[0, 1]$ em $M = 15$ intervalos uniformes $B_1, \dots, B_M$, medem-se o Erro de Calibra\c{c}\~ao Esperado ($\mathrm{ECE}$) e o \textit{Brier Score} multiclasse ($\mathrm{BS}$) \citep{brier1950}:
+\begin{equation}
+    \mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{N_{\mathrm{test}}} \left| \mathrm{acc}(B_m) - \mathrm{conf}(B_m) \right|, \qquad
+    \mathrm{BS} = \frac{1}{N_{\mathrm{test}}} \sum_{i=1}^{N_{\mathrm{test}}} \sum_{c=0}^{C-1} \left( \hat{p}_{i,c} - \mathbb{I}(y_i = c) \right)^2.
+    \label{eq:ece_brier}
+\end{equation}
+
+No \textit{Temperature Scaling} p\'os-hoc \citep{guo2017}, divide-se o vetor de \textit{logits} $\mathbf{u}_i \in \mathbb{R}^C$ por um escalar estritamente positivo $T^* > 0$ ajustado no conjunto de valida\c{c}\~ao via minimiza\c{c}\~ao da log-verossimilhan\c{c}a negativa (NLL):
+\begin{equation}
+    T^* = \arg\min_{T > 0} \left\{ -\frac{1}{N_{\mathrm{val}}} \sum_{i=1}^{N_{\mathrm{val}}} \log \frac{\exp(u_{i, y_i}/T)}{\sum_{c=0}^{C-1} \exp(u_{i, c}/T)} \right\}.
+    \label{eq:temp_scaling}
+\end{equation}
+Como $T^* > 0$, a transforma\c{c}\~ao $\mathbf{u}_i \mapsto \mathbf{u}_i / T^*$ \'e estritamente crescente em cada coordenada, preservando integralmente o ranking $\arg\max_c u_{i,c}$ e, portanto, mantendo inalterada a acur\'acia do cabe\c{c}alho \texttt{Softmax} enquanto suaviza ($T^* > 1$) a entropia das distribui\c{c}\~oes superconfiantes.
+
+A op\c{c}\~ao pelo \textit{Temperature Scaling} uniparam\'etrico em detrimento de m\'etodos de calibra\c{c}\~ao mais flex\'iveis, como \textit{matrix scaling}, \textit{vector scaling} ou regress\~ao isot\^onica, sustenta-se em dois resultados emp\'iricos complementares. \citet{niculescu2005} demonstraram que m\'etodos n\~ao param\'etricos como a regress\~ao isot\^onica sofrem sobreajuste severo quando o conjunto de valida\c{c}\~ao cont\'em menos de aproximadamente mil amostras (cen\'ario frequente em silos de seguran\c{c}a com raras ocorr\^encias de \texttt{WebAttack}), ao passo que o escalonamento sigmoide param\'etrico mant\'em estabilidade com poucos exemplos. Ampliando essa constata\c{c}\~ao para redes profundas multiclasse, \citet{guo2017} mostraram que o \textit{vector scaling} converge para entradas praticamente constantes e \'e superado pelo par\^ametro escalar \'unico $T > 0$, evidenciando que a descalibra\c{c}\~ao neural possui natureza intrinsecamente de baixa dimens\~ao e que a otimiza\c{c}\~ao $\mathbf{u}/T$ equivale \`a maximiza\c{c}\~ao de entropia da distribui\c{c}\~ao de sa\'ida sob restri\c{c}\~oes nos \textit{logits}. Em termos operacionais de um SOC, cabe observar ainda que o $\mathrm{ECE}$ pondera os desvios pela frequ\^encia de cada faixa de confian\c{c}a, podendo subestimar falhas extremas em faixas raras; em sistemas de bloqueio autom\'atico intolerantes a falsos positivos de alta confian\c{c}a, o Erro M\'aximo de Calibra\c{c}\~ao ($\mathrm{MCE} = \max_{m \in \{1,\dots,M\}} |\mathrm{acc}(B_m) - \mathrm{conf}(B_m)|$ \citep{guo2017}) atua como limite superior de pior caso.
+
+% =========================================================================================
+% SEÇÃO 4: MÉTODO PROPOSTO
+% =========================================================================================
+\section{M\'etodo Proposto}
+\label{sec:metodo}
+
+O m\'etodo desenvolvido integra quatro componentes complementares: (i) harmoniza\c{c}\~ao estrutural e sem\^antica entre as bases CIC-IDS2017 e CSE-CIC-IDS2018; (ii) arquitetura neural residual desenhada para desacoplamento e estabilidade estat\'istica em silos N\~ao-IID; (iii) motor latente h\'ibrido baseado em dist\^ancias cl\'assicas e calibra\c{c}\~ao p\'os-hoc; e (iv) infraestrutura distribu\'ida cliente-servidor real sobre \textit{sockets} TCP/IP.
+
+\subsection{Harmoniza\c{c}\~ao Multi-Dom\'inio (CIC-IDS2017 \texorpdfstring{$\leftrightarrow$}{<->} CSE-CIC-IDS2018)}
+\label{subsec:harmonizacao}
+
+Embora ambas as bases tenham sido produzidas pelo mesmo grupo de pesquisa com o extrator \texttt{CICFlowMeter} \citep{sharafaldin2018}, sua unifica\c{c}\~ao direta n\~ao \'e trivial. Os arquivos de $2018$ empregam nomes abreviados de atributos (por exemplo, \texttt{Tot Fwd Pkts}, \texttt{Flow Byts/s}, \texttt{Init Fwd Win Byts}), cont\^em cabe\c{c}alhos repetidos no meio dos CSVs concatenados e apresentam pequenas diverg\^encias ortogr\'aficas nos r\'otulos (como \texttt{Infilteration}). J\'a os arquivos de $2017$ trazem espa\c{c}os excedentes nos nomes de colunas, atributos duplicados (\texttt{Fwd Header Length.1}) e ocorr\^encias de \texttt{NaN} e $\pm\infty$ em taxas de pacotes por segundo para fluxos de dura\c{c}\~ao zero.
+
+Nosso protocolo de ingest\~ao processa os $8$ arquivos do CIC-IDS2017 e os $9$ arquivos do CSE-CIC-IDS2018 executando cinco etapas determin\'isticas:
+\begin{enumerate}[leftmargin=1.5em]
+    \item Remo\c{c}\~ao de espa\c{c}os e colunas duplicadas, seguida pelo mapeamento can\^onico de $77$ atributos comportamentais do esquema de $2018$ para o padr\~ao de $2017$ (excluindo \texttt{Destination Port} para impedir atalhos esp\'urios de porta).
+    \item Unifica\c{c}\~ao sem\^antica de todas as variantes textuais de r\'otulos em $C = 7$ macro-classes comuns (\texttt{Benign}, \texttt{DoS}, \texttt{DDoS}, \texttt{BruteForce}, \texttt{WebAttack}, \texttt{Botnet} e \texttt{Infiltration\_Recon}), descartando linhas esp\'urias de cabe\c{c}alho.
+    \item Convers\~ao num\'erica em precis\~ao \texttt{float32}, substitui\c{c}\~ao de $\pm\infty$ por \texttt{NaN} e remo\c{c}\~ao de registros incompletos.
+    \item Amostragem estratificada controlada por arquivo (limite m\'aximo de $35.000$ registros por CSV, garantindo cota m\'inima de preserva\c{c}\~ao de $2.500$ amostras para classes minorit\'arias sempre que dispon\'iveis), consolidando exatamente $N = 601.393$ fluxos.
+    \item Filtragem de vari\^ancia quase nula ($\operatorname{Var}(X_j) \le 10^{-8}$), que elimina $9$ atributos constantes em toda a base unificada, fixando a dimens\~ao efetiva em $d = 68$ descritores ativos.
+\end{enumerate}
+
+Para evitar vazamento de dados (\textit{data leakage}), a divis\~ao em treino ($70\%$, $420.975$ amostras), valida\c{c}\~ao ($15\%$, $90.209$ amostras) e teste ($15\%$, $90.209$ amostras) \'e estratificada simultaneamente pelo par $(\text{Classe}, \text{Ano})$. O escalonador robusto (\texttt{RobustScaler}, baseado em mediana e intervalo interquartil, seguido de recorte em $[-15, 15]$ para conter caudas pesadas de tr\'afego) \'e ajustado estritamente sobre a parti\c{c}\~ao de treinamento e apenas aplicado \`as parti\c{c}\~oes de valida\c{c}\~ao e teste.
+
+\subsection{Arquitetura Neural Desacoplada (\texorpdfstring{\texttt{TabularPatternRecognitionNet}}{TabularPatternRecognitionNet})}
+\label{subsec:arquitetura_neural}
+
+A rede neural profunda adotada foi projetada com inspira\c{c}\~ao em conex\~oes residuais \citep{he2016}, ativa\c{c}\~oes suaves \texttt{SiLU} \citep{elfwing2018} e normaliza\c{c}\~ao em lote adaptada a ambientes heterog\^eneos \citep{ioffe2015, li2021fedbn}. Sua topologia separa formalmente o codificador $f_\theta: \mathbb{R}^{68} \to \mathbb{R}^{64}$ do cabe\c{c}alho linear $g_\phi: \mathbb{R}^{64} \to \mathbb{R}^7$:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Bloco de Entrada (\textit{Stem}):} camada densa $68 \to 256$, \texttt{BatchNorm1d} (\texttt{track\_running\_stats=False}), ativa\c{c}\~ao $\text{SiLU}(x) = x \cdot \sigma(x)$ e \textit{Dropout} ($p = 0{,}15$).
+    \item \textbf{Bloco Residual:} sequ\^encia $256 \to 256 \to 256$ com duas camadas de \texttt{BatchNorm1d} sem estat\'isticas m\'oveis, \texttt{SiLU}, \textit{Dropout} ($p = 0{,}15$) e conex\~ao atalho $\mathbf{h} \leftarrow \mathbf{h} + \mathcal{F}_{\mathrm{res}}(\mathbf{h})$.
+    \item \textbf{Proje\c{c}\~ao Latente:} ativa\c{c}\~ao \texttt{SiLU}, camada densa $256 \to 128$, \texttt{BatchNorm1d}, \texttt{SiLU} e proje\c{c}\~ao linear final $128 \to 64$, produzindo o vetor de \textit{deep embeddings} $\mathbf{z} = f_\theta(\mathbf{x}) \in \mathbb{R}^{64}$.
+    \item \textbf{Cabe\c{c}alho de Classifica\c{c}\~ao:} camada linear $64 \to 7$ que produz os \textit{logits} $\mathbf{u} = \mathbf{W}_\phi \mathbf{z} + \mathbf{b}_\phi$ utilizados durante a otimiza\c{c}\~ao federada e na auditoria de calibra\c{c}\~ao.
+\end{itemize}
+
+A configura\c{c}\~ao \texttt{track\_running\_stats=False} nas camadas \texttt{BatchNorm1d} constitui uma adapta\c{c}\~ao arquitetural inspirada no diagn\'ostico de \citet{li2021fedbn} sobre \textit{feature shift} em redes federadas. No algoritmo \texttt{FedBN} original, todas as camadas de \textit{Batch Normalization} (incluindo seus par\^ametros afins $\gamma, \beta$ e estat\'isticas m\'oveis) s\~ao mantidas estritamente locais em cada cliente e exclu\'idas da agrega\c{c}\~ao no servidor. Ao decompor o \textit{Neural Tangent Kernel} (NTK) de redes com normaliza\c{c}\~ao em lote em um componente de dire\c{c}\~ao $\mathbf{V}(t)$ e um componente de magnitude $\mathbf{G}(t)$, \citet{li2021fedbn} demonstraram (Corol\'ario~4.6) que o isolamento por dom\'inio transforma a matriz de Gram limite $\mathbf{G}_\infty$ em uma matriz bloco-diagonal $\mathbf{G}_\infty^* = \operatorname{diag}(\mathbf{G}_{\infty,1}, \dots, \mathbf{G}_{\infty,K})$, cujo menor autovalor satisfaz $\lambda_{\min}(\mathbf{G}_\infty^*) = \min_{k} \lambda_{\min}(\mathbf{G}_{\infty,k}) \ge \lambda_{\min}(\mathbf{G}_\infty)$, acelerando a converg\^encia ao impedir que covari\^ancias de ativa\c{c}\~ao incompat\'iveis entre dom\'inios corrompam a escala dos gradientes.
+
+Diferentemente do \texttt{FedBN} original, no qual estat\'isticas locais isoladas impedem avaliar diretamente um \'unico codificador global sobre fluxos de teste mistos ou oriundos de novos silos sem calibra\c{c}\~ao pr\'evia, desabilitar o rastreamento de m\'edias e vari\^ancias m\'oveis e normalizar exclusivamente pelas estat\'isticas de cada mini-lote (preservando o escalonamento aprendido de \citet{ioffe2015}) mant\'em um codificador global \'unico e evita que a m\'edia ponderada de \textit{buffers} incompat\'iveis entre a rede corporativa de $2017$ e a nuvem AWS de $2018$ corrompa as ativa\c{c}\~oes de $f_\theta$ durante a infer\^encia.
+
+\subsection{Protocolo H\'ibrido de Treinamento Federado e Motor Latente}
+
+O Algoritmo~\ref{alg:hybrid_fl} descreve o fluxo unificado que combina o treinamento federado (\texttt{FedAvg} ou \texttt{FedProx}), a calibra\c{c}\~ao p\'os-hoc dos \textit{logits} e o desacoplamento do cabe\c{c}alho linear em favor do motor latente baseado em dist\^ancia.
+
+\begin{figure}[htbp]
+\refstepcounter{algoritmo}\label{alg:hybrid_fl}
+\centering
+\small
+\begin{tabularx}{\textwidth}{X}
+\toprule
+\textbf{Algoritmo~\thealgoritmo:} Treinamento Federado N\~ao-IID com Desacoplamento Latente (Mahalanobis-LW) e Calibra\c{c}\~ao \\
+\midrule
+\textbf{Entrada:} Silos locais $\{\mathcal{D}_k\}_{k=1}^{K}$, prot\'otipos $\mathcal{P}$, valida\c{c}\~ao $\mathcal{D}_{\mathrm{val}}$, rodadas $R$, \'epocas locais $E$, taxa $\eta$, termo proximal $\mu$, vizinhos $k_{\mathrm{nn}}$. \\
+\textbf{Sa\'ida:} Extrator global $f_{\theta^{(R)}}$, operador de branqueamento $\mathbf{W}_{\mathrm{LW}}$, temperatura \'otima $T^*$ e preditor latente $\hat{y}_{\mathrm{kNN}}$. \\[0.3em]
+\begin{enumerate}[leftmargin=1.8em, itemsep=1.5pt, topsep=2pt]
+    \item Inicializar par\^ametros globais $\mathbf{w}^{(0)} = (\theta^{(0)}, \phi^{(0)})$ no servidor central.
+    \item \textbf{Para} cada rodada $r = 0, 1, \dots, R-1$ \textbf{fa\c{c}a}:
+    \begin{enumerate}[leftmargin=1.5em, itemsep=1pt, topsep=1pt]
+        \item \textbf{Para} cada cliente $k \in \{1, \dots, K\}$ em paralelo \textbf{fa\c{c}a}:
+        \begin{enumerate}[leftmargin=1.5em, itemsep=1pt, topsep=1pt]
+            \item Copiar o estado global: $\mathbf{w}_k \leftarrow \mathbf{w}^{(r)}$.
+            \item Executar $E$ \'epocas locais sobre mini-lotes $\mathcal{B} \subset \mathcal{D}_k$ minimizando $\mathcal{L}_{\mathrm{CE}}(g_{\phi_k}(f_{\theta_k}(\mathbf{x})), y) + \frac{\mu}{2}\|\mathbf{w}_k - \mathbf{w}^{(r)}\|_2^2$ via SGD (momento $0{,}9$, \textit{weight decay} $10^{-4}$, \textit{gradient clipping} $\|\nabla\|_2 \le 5{,}0$).
+        \end{enumerate}
+        \item Agregar no servidor ponderando pelo volume local: $\mathbf{w}^{(r+1)} \leftarrow \sum_{k=1}^{K} \frac{n_k}{\sum_j n_j} \mathbf{w}_k$.
+    \end{enumerate}
+    \item \textbf{Calibra\c{c}\~ao p\'os-hoc:} extrair \textit{logits} $\mathbf{U}_{\mathrm{val}}$ em $\mathcal{D}_{\mathrm{val}}$ e resolver $T^*$ via L-BFGS-B (Equa\c{c}\~ao~(\ref{eq:temp_scaling})).
+    \item \textbf{Desacoplamento:} congelar o codificador $f_{\theta^{(R)}}$ e descartar o cabe\c{c}alho linear $g_{\phi^{(R)}}$ para a classifica\c{c}\~ao principal.
+    \item Extrair e padronizar os \textit{embeddings} dos prot\'otipos $\tilde{\mathbf{Z}}_{\mathcal{P}} \in \mathbb{R}^{M \times 64}$ (\texttt{StandardScaler}).
+    \item Estimar $\hat{\boldsymbol{\Sigma}}_{\mathrm{LW}}$ via Ledoit-Wolf (Equa\c{c}\~ao~(\ref{eq:lw_cov})) e decompor $\hat{\boldsymbol{\Sigma}}_{\mathrm{LW}}^{-1} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^\top$.
+    \item Construir $\mathbf{W}_{\mathrm{LW}} \leftarrow \mathbf{V}\boldsymbol{\Lambda}^{1/2}\mathbf{V}^\top$ e indexar $k$-NN ($k_{\mathrm{nn}} = 7$, pesos $1/D$) sobre $\tilde{\mathbf{Z}}_{\mathcal{P}}\mathbf{W}_{\mathrm{LW}}$.
+    \item \textbf{Retornar} $f_{\theta^{(R)}},\, \mathbf{W}_{\mathrm{LW}},\, T^*,\, \hat{y}_{\mathrm{kNN}}$.
+\end{enumerate} \\
+\bottomrule
+\end{tabularx}
+\end{figure}
+
+\subsection{Arquitetura Distribu\'ida Cliente-Servidor Real via \texorpdfstring{\textit{Sockets}}{Sockets} TCP/IP}
+\label{subsec:arquitetura_tcp}
+
+Um limite frequente em artigos experimentais de Aprendizado Federado \'e a execu\c{c}\~ao integralmente simulada em um \'unico processo de mem\'oria. Para validar o m\'etodo sob isolamento real de processos e mensurar o custo efetivo de comunica\c{c}\~ao em rede, desenvolveu-se o m\'odulo distribu\'ido \texttt{fl\_real\_network\_cluster.py}, cuja arquitetura est\'a ilustrada na Figura~\ref{fig:arquitetura_tcp}.
+
+% === FIGURA 1 (ARQUITETURA TCP/IP) — JÁ INSERIDA DIRETAMENTE DE images/diagrama.jpeg ===
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{diagrama.jpeg}
+\caption{Arquitetura distribu\'ida cliente-servidor implementada sobre \textit{sockets} TCP/IP (porta \texttt{:9095}). Cada cliente executa em um processo independente do sistema operacional com acesso restrito ao seu \textit{shard} privado (\texttt{client\_k.pt}), trocando apenas tensores serializados com cabe\c{c}alho de $8$ bytes (\texttt{uint64}) e garantindo isolamento f\'isico dos dados brutos (\textit{Zero Raw Data Leak}).}
+\label{fig:arquitetura_tcp}
+\end{figure}
+
+O protocolo de rede opera sobre \textit{streams} TCP/IP padr\~oes com enquadramento bin\'ario de comprimento fixo (\textit{Length-Prefixed Binary Tensor Framing}). Como o TCP n\~ao preserva fronteiras de mensagem e fragmenta dicion\'arios de pesos PyTorch em m\'ultiplos segmentos MTU, toda transmiss\~ao precede o bloco bin\'ario serializado com um cabe\c{c}alho \texttt{uint64} \textit{big-endian} de $8$ bytes (\texttt{>Q}) indicando o tamanho exato do \textit{payload}. O receptor executa leitura iterativa exata (\texttt{recv\_exact}) at\'e reconstruir integralmente o buffer de bytes antes da desserializa\c{c}\~ao. O Algoritmo~\ref{alg:tcp_protocol} formaliza o ciclo de sincroniza\c{c}\~ao e coleta de telemetria em cada rodada.
+
+\begin{figure}[htbp]
+\refstepcounter{algoritmo}\label{alg:tcp_protocol}
+\centering
+\small
+\begin{tabularx}{\textwidth}{X}
+\toprule
+\textbf{Algoritmo~\thealgoritmo:} Protocolo Bin\'ario Cliente-Servidor sobre \textit{Sockets} TCP/IP com Telemetria \\
+\midrule
+\textbf{Entrada:} Porta TCP $P = 9095$, $K$ processos clientes com \textit{shards} isolados \texttt{client\_k.pt}, n\'umero de rodadas $R$. \\
+\textbf{Sa\'ida:} Log de telemetria (\texttt{MB\_Downlink\_TX}, \texttt{MB\_Uplink\_RX}, lat\^encia e $\text{Macro-F1}$ por rodada). \\[0.3em]
+\begin{enumerate}[leftmargin=1.8em, itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Servidor:} abrir \textit{socket} TCP (\texttt{AF\_INET}, \texttt{SOCK\_STREAM}), efetuar \texttt{bind(host, 9095)} e \texttt{listen()}.
+    \item \textbf{Para} cada rodada $r = 1, \dots, R$ \textbf{fa\c{c}a}:
+    \begin{enumerate}[leftmargin=1.5em, itemsep=1pt, topsep=1pt]
+        \item Iniciar cron\^ometro $t_0$; zerar acumuladores de bytes $B_{\mathrm{TX}} \leftarrow 0$ e $B_{\mathrm{RX}} \leftarrow 0$.
+        \item \textbf{Para} $j = 1, \dots, K$ \textbf{fa\c{c}a}:
+        \begin{enumerate}[leftmargin=1.5em, itemsep=1pt, topsep=1pt]
+            \item \textbf{Servidor:} aceitar conex\~ao TCP do processo cliente $k$.
+            \item \textbf{Cliente $k$ $\to$ Servidor:} enviar \texttt{REGISTER\_CLIENT} (cabe\c{c}alho \texttt{>Q} de $8$ bytes + metadados); acumular $B_{\mathrm{RX}}$.
+            \item \textbf{Servidor $\to$ Cliente $k$:} serializar \texttt{state\_dict} global $\mathbf{w}^{(r)}$ e $(\mu, E, \eta)$ via \texttt{send\_framed\_msg}; acumular $B_{\mathrm{TX}}$.
+            \item \textbf{Cliente $k$:} carregar apenas \texttt{client\_k.pt}, executar $E$ \'epocas de SGD proximal e extrair pesos atualizados em CPU.
+            \item \textbf{Cliente $k$ $\to$ Servidor:} transmitir \texttt{LOCAL\_UPDATE} ($\mathbf{w}_k^{(r,E)}$, $n_k$, perda m\'edia); acumular $B_{\mathrm{RX}}$.
+        \end{enumerate}
+        \item \textbf{Servidor:} agregar $\mathbf{w}^{(r+1)}$, extrair \textit{embeddings} em $\mathcal{D}_{\mathrm{test}}$ e avaliar \texttt{Softmax}, $k$-NN ($L_2$ e Mahalanobis-LW) e $\mathrm{FDR}$.
+        \item Registrar $(B_{\mathrm{TX}}/\text{MB},\, B_{\mathrm{RX}}/\text{MB},\, t_{\mathrm{atual}} - t_0,\, \text{Macro-F1},\, \mathrm{FDR})$ em \texttt{network\_telemetry\_log.csv}.
+    \end{enumerate}
+\end{enumerate} \\
+\bottomrule
+\end{tabularx}
+\end{figure}
+
+% =========================================================================================
+% SEÇÃO 5: EXPERIMENTOS COMPUTACIONAIS E RESULTADOS
+% =========================================================================================
+\section{Experimentos Computacionais e Resultados}
+\label{sec:experimentos}
+
+\subsection{Ambiente Computacional, Taxonomia de Ataques e Protocolo de Avalia\c{c}\~ao}
+
+Todos os experimentos foram conduzidos em Python~3 utilizando \texttt{PyTorch} (acelera\c{c}\~ao CUDA em GPU NVIDIA Tesla T4), \texttt{scikit-learn}, \texttt{scipy}, \texttt{pandas}, \texttt{matplotlib} e \texttt{umap-learn}. A Tabela~\ref{tab:attack_taxonomy} detalha o mapeamento sem\^antico entre os r\'otulos originais do CIC-IDS2017 e do CSE-CIC-IDS2018, bem como o suporte exato de cada macro-classe na parti\c{c}\~ao de teste ($90.209$ fluxos). Nota-se o severo desbalanceamento caracter\'istico de tr\'afego real: \texttt{Benign} representa $76{,}50\%$ dos registros de teste ($69.013$ amostras), enquanto \texttt{WebAttack} perfaz apenas $0{,}52\%$ ($466$ amostras, raz\~ao de $148{,}1:1$).
+
+% === TABELA 2: UNIFICAÇÃO SEMÂNTICA E SUPORTE DE TESTE ===
+\begin{table}[htbp]
+\centering
+\caption{Unifica\c{c}\~ao sem\^antica das sete macro-classes entre o CIC-IDS2017 e o CSE-CIC-IDS2018 ($N = 601.393$ fluxos totais) e n\'umero exato de exemplos na parti\c{c}\~ao de teste ($15\%$).}
+\label{tab:attack_taxonomy}
+\vspace{0.3em}
+\small
+\begin{tabularx}{\textwidth}{c l X X r}
+\toprule
+\textbf{ID} & \textbf{Macro-Classe} & \textbf{R\'otulos no CIC-IDS2017} & \textbf{R\'otulos no CSE-CIC-IDS2018} & \textbf{Teste} \\
+\midrule
+0 & \texttt{Benign} & \texttt{BENIGN} & \texttt{Benign} & $69.013$ \\
+1 & \texttt{DoS} & \texttt{DoS Hulk}, \texttt{GoldenEye}, \texttt{slowloris}, \texttt{Slowhttptest}, \texttt{Heartbleed} & \texttt{DoS attacks-Hulk}, \texttt{GoldenEye}, \texttt{Slowloris}, \texttt{SlowHTTPTest} & $5.300$ \\
+2 & \texttt{DDoS} & \texttt{DDoS} (LOIC) & \texttt{DDOS attack-HOIC}, \texttt{LOIC-UDP}, \texttt{LOIC-HTTP} & $6.421$ \\
+3 & \texttt{BruteForce} & \texttt{FTP-Patator}, \texttt{SSH-Patator} & \texttt{FTP-BruteForce}, \texttt{SSH-Bruteforce} & $2.289$ \\
+4 & \texttt{WebAttack} & \texttt{Web Attack -- Brute Force}, \texttt{XSS}, \texttt{Sql Injection} & \texttt{Brute Force -Web}, \texttt{Brute Force -XSS}, \texttt{SQL Injection} & $466$ \\
+5 & \texttt{Botnet} & \texttt{Bot} (Ares) & \texttt{Bot} (Zeus / Ares) & $1.732$ \\
+6 & \texttt{Infiltration\_Recon} & \texttt{Infiltration}, \texttt{PortScan} & \texttt{Infilteration} (grafia original) & $4.988$ \\
+\midrule
+\multicolumn{4}{r}{\textbf{Total de amostras na parti\c{c}\~ao de teste estratificada ($15\%$)}} & $\mathbf{90.209}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Em raz\~ao do desbalanceamento acentuado, a acur\'acia global simples torna-se uma m\'etrica enganosa: um modelo trivial que classifique todo tr\'afego como \texttt{Benign} j\'a alcan\c{c}aria $76{,}5\%$ de acur\'acia. Por essa raz\~ao, adota-se o \textbf{Macro-F1} (m\'edia aritm\'etica n\~ao ponderada do F1-Score das sete classes) e a \textbf{Acur\'acia Balanceada} (\textit{Balanced Accuracy}) como m\'etricas prim\'arias de efic\'acia discriminativa.
+
+Os experimentos principais comparam quatro regimes: (i) \texttt{Centralized\_2017\_2018} (teto de desempenho sob treinamento centralizado com \texttt{AdamW}); (ii) \texttt{Dirichlet\_alpha\_1.0} (heterogeneidade moderada entre $K = 10$ clientes); (iii) \texttt{Dirichlet\_alpha\_0.1} (heterogeneidade extrema); e (iv) \texttt{Natural\_Silos\_2017\_2018} (aloca\c{c}\~ao direta dos $17$ arquivos/dias de captura de $2017$ e $2018$ aos $10$ clientes, combinando \textit{label skew} e \textit{domain shift} reais). Em todos os cen\'arios federados executam-se $R = 10$ rodadas globais, $E = 2$ \'epocas locais por rodada, mini-lote de tamanho $128$, taxa de aprendizado $\eta = 0{,}005$, avaliando tanto \texttt{FedAvg} ($\mu = 0{,}0$) quanto \texttt{FedProx} ($\mu = 0{,}05$).
+
+\subsection{Recupera\c{c}\~ao Global de Desempenho no Espa\c{c}o Latente (\texorpdfstring{$\text{RQ}_3$}{RQ3})}
+\label{subsec:res_global}
+
+A Tabela~\ref{tab:hybrid_classifiers} e a Figura~\ref{fig:fig1_recovery} sintetizam o achado central do estudo: o contraste entre o desempenho do cabe\c{c}alho \texttt{Softmax} nativo da rede federada e o desempenho obtido ao acoplar classificadores cl\'assicos ($k$-NN Euclidiano, $k$-NN Cosseno, $k$-NN Mahalanobis-LW e SVM com kernel RBF balanceado) sobre os mesmos \textit{deep embeddings} em $\mathbb{R}^{64}$ (ajustados com $6.000$ prot\'otipos padronizados e $k = 7$).
+
+% === TABELA 3: RESULTADOS GLOBAIS (DADOS VERIFICADOS DE federated_2017_2018_experimental_results.csv) ===
+\begin{table}[htbp]
+\centering
+\caption{Compara\c{c}\~ao de desempenho ($\text{Macro-F1}$) entre o cabe\c{c}alho \texttt{Softmax} nativo e classificadores cl\'assicos aplicados sobre os \textit{deep embeddings} ($\mathbb{R}^{64}$) nos $90.209$ fluxos de teste.}
+\label{tab:hybrid_classifiers}
+\vspace{0.3em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l l c c c c c c}
+\toprule
+\textbf{Cen\'ario} & \textbf{M\'etodo} & \textbf{Softmax} & \textbf{$k$-NN ($L_2$)} & \textbf{$k$-NN (Cos)} & \textbf{$k$-NN (Maha-LW)} & \textbf{SVM (RBF)} & \textbf{Ganho M\'ax.} \\
+\midrule
+\texttt{Centralized\_2017\_2018} & \texttt{Standard\_ERM} & \textbf{0,8989} & 0,8794 & 0,8685 & 0,8743 & 0,7841 & $-0{,}0194$ \\
+\midrule
+\texttt{Dirichlet\_alpha\_1.0} & \texttt{FedAvg} & 0,7822 & \textbf{0,8711} & 0,8604 & 0,8635 & 0,7373 & $+0{,}0889$ \\
+\texttt{Dirichlet\_alpha\_1.0} & \texttt{FedProx} & 0,8084 & \textbf{0,8653} & 0,8564 & 0,8583 & 0,7406 & $+0{,}0569$ \\
+\midrule
+\texttt{Dirichlet\_alpha\_0.1} & \texttt{FedAvg} & 0,2093 & \textbf{0,8570} & 0,8545 & 0,8512 & 0,7197 & $\mathbf{+0{,}6476}$ \\
+\texttt{Dirichlet\_alpha\_0.1} & \texttt{FedProx} & 0,2903 & \textbf{0,8550} & 0,8493 & 0,8500 & 0,7294 & $\mathbf{+0{,}5648}$ \\
+\midrule
+\texttt{Natural\_Silos\_2017\_2018} & \texttt{FedAvg} & 0,4437 & \textbf{0,8603} & 0,8504 & 0,8525 & 0,7329 & $\mathbf{+0{,}4167}$ \\
+\texttt{Natural\_Silos\_2017\_2018} & \texttt{FedProx} & 0,4191 & \textbf{0,8547} & 0,8454 & 0,8455 & 0,7191 & $\mathbf{+0{,}4356}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% === FIGURA 2: FIG1 DO ZIP (RECUPERAÇÃO GLOBAL) ===
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig1_latent_classifier_recovery.png}
+\caption{Recupera\c{c}\~ao do $\text{Macro-F1}$ no espa\c{c}o latente sob diferentes regimes de heterogeneidade N\~ao-IID. Enquanto o cabe\c{c}alho \texttt{Softmax} nativo (vermelho) degrada abruptamente em $\alpha = 0{,}1$ e nos silos naturais inter-anuais, o classificador $k$-NN Mahalanobis-LW sobre os mesmos \textit{embeddings} (azul) mant\'em estabilidade acima de $0{,}845$, superando consistentemente tamb\'em o SVM-RBF (verde).}
+\label{fig:fig1_recovery}
+\end{figure}
+
+Os n\'umeros da Tabela~\ref{tab:hybrid_classifiers} apontam tr\^es resultados principais em favor da Hip\'otese $\mathcal{H}_3$:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Colapso do cabe\c{c}alho linear vs. invari\^ancia do extrator:} sob treinamento centralizado, a camada \texttt{Softmax} atinge $0{,}8989$ de $\text{Macro-F1}$, ligeiramente acima dos classificadores $k$-NN ($0{,}8685$--$0{,}8794$). Entretanto, assim que a heterogeneidade se intensifica para $\alpha = 0{,}1$, o \texttt{Softmax} do \texttt{FedAvg} cai para $0{,}2093$ (Acur\'acia Balanceada de $0{,}1934$) e o do \texttt{FedProx} para $0{,}2903$. Nos silos naturais inter-anuais, o \texttt{Softmax} estaciona em $0{,}4437$ (\texttt{FedAvg}) e $0{,}4191$ (\texttt{FedProx}). Ao descartar o cabe\c{c}alho linear e aplicar $k$-NN sobre os \textit{embeddings} congelados da mesma rede, o $\text{Macro-F1}$ salta para $0{,}8570$ ($L_2$), $0{,}8545$ (Cosseno) e $0{,}8512$ (Mahalanobis-LW) em $\alpha = 0{,}1$ \texttt{FedAvg}, correspondendo a um ganho absoluto de \textbf{$+64{,}76$ pontos percentuais} sem qualquer rodada adicional de treinamento.
+    \item \textbf{Reten\c{c}\~ao pr\'oxima ao teto centralizado:} nos silos naturais entre $2017$ e $2018$, o $k$-NN Euclidiano ($0{,}8603$) e o $k$-NN Mahalanobis-LW ($0{,}8525$) ret\^em cerca de $95{,}7\%$ da efic\'acia do modelo centralizado ideal ($0{,}8989$) e $97{,}8\%$ do $k$-NN centralizado ($0{,}8794$), preservando integralmente a privacidade dos fluxos de rede.
+    \item \textbf{Por que o $k$-NN supera o SVM-RBF em todos os regimes federados:} o SVM com kernel RBF alcan\c{c}a $0{,}7191$--$0{,}7406$ nos cen\'arios federados, ficando cerca de $11$ a $14$ pontos abaixo das variantes de $k$-NN. A raz\~ao reside na geometria dos agrupamentos discutida a seguir: sob dados N\~ao-IID, cada ataque forma m\'ultiplas regi\~oes locais fragmentadas no espa\c{c}o latente, cen\'ario em que a fronteira global de margem m\'axima do SVM sofre maior penaliza\c{c}\~ao do que a vota\c{c}\~ao puramente local do $k$-NN ponderado pela dist\^ancia.
+\end{enumerate}
+
+\subsection{Deforma\c{c}\~ao Geom\'etrica do Espa\c{c}o Latente e Proje\c{c}\~oes UMAP (\texorpdfstring{$\text{RQ}_1$}{RQ1})}
+\label{subsec:res_geometria}
+
+A Tabela~\ref{tab:geometry_results} reporta as m\'etricas geom\'etricas calculadas sobre $\mathbf{Z}_{\mathrm{test}} \in \mathbb{R}^{90.209 \times 64}$, complementadas pela visualiza\c{c}\~ao topol\'ogica UMAP apresentada na Figura~\ref{fig:fig2_umap}.
+
+% === TABELA 4: MÉTRICAS GEOMÉTRICAS (DADOS VERIFICADOS DO CSV) ===
+\begin{table}[htbp]
+\centering
+\caption{M\'etricas da geometria do espa\c{c}o de \textit{embeddings} ($\mathbb{R}^{64}$) e deriva inter-anual ($2017 \leftrightarrow 2018$) nos fluxos de teste.}
+\label{tab:geometry_results}
+\vspace{0.3em}
+\small
+\begin{tabular}{l l c c c c c}
+\toprule
+\textbf{Cen\'ario de Parti\c{c}\~ao} & \textbf{M\'etodo} & \textbf{FDR} $\uparrow$ & \textbf{Silhueta} $\uparrow$ & \textbf{DBI} $\downarrow$ & \textbf{RC} $\uparrow$ & $\Delta_{\mathrm{drift}}^{17\leftrightarrow 18}$ $\downarrow$ \\
+\midrule
+\texttt{Centralized\_2017\_2018} & \texttt{Standard\_ERM} & 0,6658 & \textbf{0,2620} & \textbf{0,9633} & \textbf{74,0700} & 8,1493 \\
+\midrule
+\texttt{Dirichlet\_alpha\_1.0} & \texttt{FedAvg} ($\mu=0{,}0$) & 0,8258 & 0,2314 & 1,1732 & 48,0846 & 3,6719 \\
+\texttt{Dirichlet\_alpha\_1.0} & \texttt{FedProx} ($\mu=0{,}05$) & \textbf{0,9205} & 0,2290 & 1,1653 & 46,8841 & 3,5929 \\
+\midrule
+\texttt{Dirichlet\_alpha\_0.1} & \texttt{FedAvg} ($\mu=0{,}0$) & 0,5801 & 0,1202 & 1,4753 & 47,1406 & \textbf{2,5168} \\
+\texttt{Dirichlet\_alpha\_0.1} & \texttt{FedProx} ($\mu=0{,}05$) & 0,4555 & 0,0938 & 1,5691 & 41,7625 & 2,9152 \\
+\midrule
+\texttt{Natural\_Silos\_2017\_2018} & \texttt{FedAvg} ($\mu=0{,}0$) & 0,3129 & 0,1265 & 1,7462 & 54,0313 & 4,1204 \\
+\texttt{Natural\_Silos\_2017\_2018} & \texttt{FedProx} ($\mu=0{,}05$) & 0,2939 & 0,1242 & 1,9095 & 52,9777 & 4,0882 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% === FIGURA 3: FIG2 DO ZIP (PROJEÇÃO TOPOLÓGICA UMAP) ===
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{fig2_umap_grade_2x2.png}
+\caption{Proje\c{c}\~ao bidimensional UMAP dos \textit{deep embeddings} ($\mathbb{R}^{64}$) para quatro regimes: (a) Centralizado, (b) \texttt{FedAvg} sob Dirichlet $\alpha = 0{,}1$, (c) \texttt{FedProx} sob Dirichlet $\alpha = 0{,}1$ e (d) Silos Naturais ($2017 \leftrightarrow 2018$). Observa-se que a heterogeneidade fragmenta as classes em sub-agrupamentos distintos, mas preserva a pureza local das ilhas de cada fam\'ilia de ataque.}
+\label{fig:fig2_umap}
+\end{figure}
+
+O cruzamento entre a Tabela~\ref{tab:geometry_results} e a Figura~\ref{fig:fig2_umap} esclarece o mecanismo geom\'etrico previsto na Hip\'otese $\mathcal{H}_1$. No modelo centralizado, o espa\c{c}o latente exibe a maior coes\~ao global ($\text{Silhueta} = 0{,}2620$) e o menor \'indice de sobreposi\c{c}\~ao ($\text{DBI} = 0{,}9633$). Em heterogeneidade moderada ($\alpha = 1{,}0$), o termo proximal do \texttt{FedProx} eleva o $\text{FDR}$ ao m\'aximo observado ($0{,}9205$), indicando agrupamentos razoavelmente compactos em torno de seus centr\'oides. J\'a sob heterogeneidade extrema ($\alpha = 0{,}1$) e nos silos naturais de $2017$ e $2018$, o $\text{FDR}$ recua para $0{,}3129$ (\texttt{FedAvg}) e $0{,}2939$ (\texttt{FedProx}), a Silhueta cai para $0{,}0938$--$0{,}1265$ e o $\text{DBI}$ quase dobra, atingindo $1{,}9095$.
+
+A proje\c{c}\~ao UMAP da Figura~\ref{fig:fig2_umap} explica visualmente essa aparentemente paradoxal coexist\^encia entre queda de $\text{FDR}$/Silhueta e alto desempenho do $k$-NN. Nos pain\'eis (b), (c) e (d), classes como \texttt{DDoS} (verde), \texttt{BruteForce} (vermelho) e \texttt{Botnet} (marrom) deixam de ocupar um \'unico bloco convexo e passam a se distribuir em pequenas ilhas separadas, refletindo as assinaturas espec\'ificas dos clientes e dos anos de captura ($2017$ vs. $2018$). M\'etricas centradas em um \'unico centr\'oide por classe (como $\text{FDR}$, Silhueta e $\text{DBI}$, conforme a an\'alise estrutural da Se\c{c}\~ao~\ref{sec:fundamentacao}) penalizam fortemente essa multimodalidade porque a dispers\~ao intraclasse aparente aumenta, raz\~ao pela qual a queda da Silhueta ($0{,}2620 \to 0{,}0938$) e a eleva\c{c}\~ao do $\mathrm{DBI}$ ($0{,}9633 \to 1{,}9095$) n\~ao contradizem o alto desempenho do $k$-NN ($0{,}8603$). Todavia, o Contraste Relativo de Dist\^ancia mant\'em-se sempre elevado ($\mathrm{RC} \in [41{,}76;\, 54{,}03]$ nos cen\'arios federados, frente a $74{,}07$ no centralizado), afastando o risco de concentra\c{c}\~ao de dist\^ancias de \citet{beyer1999}. Adicionalmente, nota-se que a m\'edia federada de pesos comprime o raio global da variedade latente, reduzindo a deriva absoluta inter-anual $\Delta_{\mathrm{drift}}^{17\leftrightarrow 18}$ de $8{,}1493$ (centralizado) para a faixa de $2{,}5168$ a $4{,}1204$.
+
+\subsection{Diagn\'ostico por Classe de Ataque e Matrizes de Confus\~ao}
+\label{subsec:res_por_classe}
+
+Para responder qual impacto real o colapso do \texttt{Softmax} provoca em um centro de seguran\c{c}a, a Tabela~\ref{tab:per_class_attack} e a Figura~\ref{fig:fig3_confusion} abrem o desempenho individual de cada uma das sete classes sob o regime cr\'itico \texttt{FedAvg} ($\alpha = 0{,}1$).
+
+% === TABELA 5: DESEMPENHO POR CLASSE DE ATAQUE (DADOS VERIFICADOS DE table_per_class_attack_f1.csv) ===
+\begin{table}[htbp]
+\centering
+\caption{Desempenho individual (F1-Score) por fam\'ilia de ataque no regime cr\'itico \texttt{FedAvg} (Dirichlet $\alpha = 0{,}1$) sobre os $90.209$ fluxos de teste.}
+\label{tab:per_class_attack}
+\vspace{0.3em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l r c c c c}
+\toprule
+\textbf{Classe de Ataque} & \textbf{Amostras} & \textbf{Softmax F1} & \textbf{$k$-NN ($L_2$)} & \textbf{$k$-NN (Maha-LW)} & \textbf{Ganho (Maha-LW)} \\
+\midrule
+\texttt{Benign} & $69.013$ & 0,8788 & \textbf{0,9722} & 0,9715 & $+0{,}0927$ \\
+\texttt{DoS} & $5.300$ & 0,1809 & \textbf{0,8482} & 0,8442 & $+0{,}6633$ \\
+\texttt{DDoS} & $6.421$ & 0,4057 & \textbf{0,9859} & 0,9826 & $+0{,}5768$ \\
+\texttt{BruteForce} & $2.289$ & \textbf{0,0000} & \textbf{0,7973} & 0,7815 & $\mathbf{+0{,}7815}$ \\
+\texttt{WebAttack} & $466$ & \textbf{0,0000} & \textbf{0,7527} & 0,7518 & $\mathbf{+0{,}7518}$ \\
+\texttt{Botnet} & $1.732$ & \textbf{0,0000} & \textbf{0,8910} & 0,8848 & $\mathbf{+0{,}8848}$ \\
+\texttt{Infiltration\_Recon} & $4.988$ & \textbf{0,0000} & \textbf{0,7514} & 0,7418 & $\mathbf{+0{,}7418}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% === FIGURA 4: SUBFIGURAS SEPARADAS (F1 POR ATAQUE + MATRIZES DE CONFUSÃO) ===
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.76\textwidth]{fig3a_f1_por_classe_ataque.png}
+\vspace{0.6em}
+
+\includegraphics[width=0.485\textwidth]{fig3b_matriz_confusao_softmax.png}\hfill
+\includegraphics[width=0.485\textwidth]{fig3c_matriz_confusao_mahalanobis.png}
+\caption{Diagn\'ostico detalhado por classe sob \texttt{FedAvg} ($\alpha = 0{,}1$): (a) F1-Score individual por fam\'ilia de ataque; (b) matriz de confus\~ao normalizada do cabe\c{c}alho \texttt{Softmax} nativo, evidenciando cegueira total em quatro classes minorit\'arias; (c) matriz de confus\~ao ap\'os acoplamento do $k$-NN Mahalanobis-LW sobre os mesmos \textit{embeddings}, restaurando a diagonal principal.}
+\label{fig:fig3_confusion}
+\end{figure}
+
+O exame da matriz de confus\~ao da Figura~\ref{fig:fig3_confusion}(b) ilustra diretamente o mecanismo previsto pela Proposi\c{c}\~ao~\ref{prop:head_drift}. O cabe\c{c}alho \texttt{Softmax} federado classificou $100\%$ das amostras de \texttt{BruteForce} ($2.289$ fluxos), \texttt{WebAttack} ($466$ fluxos), \texttt{Botnet} ($1.732$ fluxos) e \texttt{Infiltration\_Recon} ($4.988$ fluxos) como tr\'afego \texttt{Benign}, al\'em de desviar $90\%$ dos fluxos de \texttt{DoS} e $75\%$ de \texttt{DDoS} para a classe majorit\'aria. Em ambiente operacional, tal detector deixaria passar despercebidas invas\~oes web, comprometimentos por \textit{botnet} e movimenta\c{c}\~ao lateral.
+
+Ao substituir o cabe\c{c}alho linear pelo motor latente na Figura~\ref{fig:fig3_confusion}(c), a diagonal principal volta imediatamente a dominar: a taxa de detec\c{c}\~ao (\textit{recall}) sobe para $99\%$ em \texttt{DDoS}, $88\%$ em \texttt{Botnet}, $85\%$ em \texttt{DoS}, $78\%$ em \texttt{BruteForce}, $66\%$ em \texttt{WebAttack} e $62\%$ em \texttt{Infiltration\_Recon}, elevando o F1 individual de $0{,}0000$ para a faixa de $0{,}7418$ a $0{,}8910$. Cabe observar que as confus\~oes residuais no motor latente s\~ao semanticamente coerentes: $29\%$ dos fluxos de \texttt{WebAttack} e $37\%$ de \texttt{Infiltration\_Recon} confundem-se com tr\'afego \texttt{Benign} porque ataques de aplica\c{c}\~ao web e reconhecimento furtivo utilizam sess\~oes HTTP/TCP de baixa volumetria estatisticamente pr\'oximas ao comportamento normal \citep{sharafaldin2018}.
+
+\subsection{Auditoria de Calibra\c{c}\~ao Probabil\'istica e \texorpdfstring{\textit{Temperature Scaling}}{Temperature Scaling} (\texorpdfstring{$\text{RQ}_2$}{RQ2})}
+\label{subsec:res_calibracao}
+
+A Tabela~\ref{tab:calibration_results} apresenta os resultados da auditoria de calibra\c{c}\~ao probabil\'istica (ECE pr\'e e p\'os-escalonamento de temperatura $T^*$ e \textit{Brier Score}), acompanhados pelos diagramas de confiabilidade da Figura~\ref{fig:fig4_calibration}.
+
+% === TABELA 6: CALIBRAÇÃO PROBABILÍSTICA (DADOS VERIFICADOS DO CSV) ===
+\begin{table}[htbp]
+\centering
+\caption{Auditoria de calibra\c{c}\~ao probabil\'istica ($\mathrm{ECE}$ pr\'e e p\'os-\textit{Temperature Scaling} $T^*$ e \textit{Brier Score}) e desempenho da camada \texttt{Softmax} nativa nos $90.209$ fluxos de teste.}
+\label{tab:calibration_results}
+\vspace{0.3em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l l c c c c c}
+\toprule
+\textbf{Cen\'ario de Parti\c{c}\~ao} & \textbf{M\'etodo} & \textbf{Softmax F1} & \textbf{BalAcc} & \textbf{ECE Pr\'e} $\downarrow$ & \textbf{ECE P\'os-$T^*$} $\downarrow$ & \textbf{Brier} $\downarrow$ \\
+\midrule
+\texttt{Centralized\_2017\_2018} & \texttt{Standard\_ERM} & \textbf{0,8989} & \textbf{0,8802} & \textbf{0,0046} & 0,0163 & \textbf{0,0646} \\
+\midrule
+\texttt{Dirichlet\_alpha\_1.0} & \texttt{FedAvg} & 0,7822 & 0,6989 & 0,0406 & 0,0290 & 0,1107 \\
+\texttt{Dirichlet\_alpha\_1.0} & \texttt{FedProx} & 0,8084 & 0,7401 & 0,0240 & \textbf{0,0169} & 0,0893 \\
+\midrule
+\texttt{Dirichlet\_alpha\_0.1} & \texttt{FedAvg} & 0,2093 & 0,1934 & 0,1777 & 0,1647 & 0,3502 \\
+\texttt{Dirichlet\_alpha\_0.1} & \texttt{FedProx} & 0,2903 & 0,2441 & 0,1352 & 0,1145 & 0,2776 \\
+\midrule
+\texttt{Natural\_Silos\_2017\_2018} & \texttt{FedAvg} & 0,4437 & 0,3860 & 0,1439 & 0,1257 & 0,3124 \\
+\texttt{Natural\_Silos\_2017\_2018} & \texttt{FedProx} & 0,4191 & 0,3621 & 0,1495 & 0,1288 & 0,3341 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% === FIGURA 5: GRADE 2x2 DE CALIBRAÇÃO (ALTA LEGIBILIDADE) ===
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{fig4_calibracao_grade_2x2.png}
+\caption{Diagramas de confiabilidade (\textit{Reliability Diagrams}) comparando o modelo (a) Centralizado, (b) \texttt{FedAvg} ($\alpha = 0{,}1$), (c) \texttt{FedProx} ($\alpha = 0{,}1$) e (d) Silos Naturais ($2017 + 2018$, regime \texttt{FedAvg}) com $15$ faixas de confian\c{c}a. A \'area sombreada em vermelho abaixo da diagonal $y = x$ exp\~oe a severa superconfian\c{c}a induzida pela agrega\c{c}\~ao N\~ao-IID, parcialmente corrigida pelas curvas azuis ap\'os \textit{Temperature Scaling}.}
+\label{fig:fig4_calibration}
+\end{figure}
+
+Os resultados corroboram integralmente a Hip\'otese $\mathcal{H}_2$. Enquanto o modelo centralizado exibe calibra\c{c}\~ao quase ideal ($\mathrm{ECE}_{\mathrm{Pr\acute{e}}} = 0{,}0046$ e $\mathrm{Brier} = 0{,}0646$, acompanhando fielmente a diagonal na Figura~\ref{fig:fig4_calibration}(a)), a heterogeneidade federada multiplica drasticamente a descalibra\c{c}\~ao: em $\alpha = 1{,}0$ (\texttt{FedAvg}), o $\mathrm{ECE}$ j\'a sobe $8{,}7$ vezes ($0{,}0406$), e em $\alpha = 0{,}1$ (\texttt{FedAvg}) atinge $0{,}1777$, um aumento de \textbf{$38{,}3$ vezes} frente ao centralizado, acompanhado de um \textit{Brier Score} de $0{,}3502$. Nos pain\'eis (b), (c) e (d) da Figura~\ref{fig:fig4_calibration} (sendo o painel (d) referente ao regime \texttt{FedAvg} sobre os silos naturais $2017 + 2018$), observa-se que predi\c{c}\~oes emitidas com confian\c{c}a entre $0{,}60$ e $0{,}90$ alcan\c{c}am acur\'acia emp\'irica real muito abaixo da diagonal. Em especial, os desvios pontuais superiores a $0{,}50$ nas faixas entre $0{,}70$ e $0{,}90$ evidenciam que n\~ao apenas o $\mathrm{ECE}$ m\'edio, mas tamb\'em o Erro M\'aximo de Calibra\c{c}\~ao ($\mathrm{MCE}$) atinge patamares cr\'iticos sob agrega\c{c}\~ao N\~ao-IID, configurando cen\'ario perigoso para regras automatizadas de bloqueio em \textit{firewalls}.
+
+Dois achados adicionais merecem destaque. Primeiro, nas parti\c{c}\~oes de Dirichlet, a penaliza\c{c}\~ao proximal do \texttt{FedProx} atenua a descalibra\c{c}\~ao inicial em $40{,}8\%$ em $\alpha = 1{,}0$ ($0{,}0406 \to 0{,}0240$) e em $23{,}9\%$ em $\alpha = 0{,}1$ ($0{,}1777 \to 0{,}1352$). Segundo, o \textit{Temperature Scaling} p\'os-hoc reduziu o $\mathrm{ECE}$ em \textbf{todos os seis cen\'arios federados} (redu\c{c}\~oes relativas entre $7{,}3\%$ e $29{,}7\%$, chegando a $0{,}0169$ em $\alpha = 1{,}0$ \texttt{FedProx}). Como o escalonamento de temperatura n\~ao altera o \textit{ranking} dos \textit{logits}, ele atenua a superconfian\c{c}a mas n\~ao corrige erros de decis\~ao oriundos do colapso dos hiperplanos, o que refor\c{c}a a necessidade de combin\'a-lo com o desacoplamento m\'etrico no espa\c{c}o latente.
+
+\subsection{Estudos de Abla\c{c}\~ao: Escassez de Prot\'otipos Rotulados e Sensibilidade a \texorpdfstring{$k$}{k}}
+\label{subsec:res_ablacao}
+
+Uma quest\~ao pr\'atica determinante para a implanta\c{c}\~ao do motor latente em um SOC diz respeito ao custo de anota\c{c}\~ao: quantos exemplos rotulados o analista precisa reunir para construir a base de prot\'otipos $\mathcal{P}$ em $\mathbb{R}^{64}$? Para essa an\'alise de sensibilidade, emprega-se um reservat\'orio estratificado de $M = 8.000$ prot\'otipos padronizados (superior ao conjunto de $6.000$ prot\'otipos utilizado na avalia\c{c}\~ao principal da Se\c{c}\~ao~\ref{subsec:res_global}), variando a fra\c{c}\~ao dispon\'ivel de $1\%$ ($80$ amostras totais) a $100\%$ ($8.000$ amostras; as contagens exatas $397$, $796$, $1.998$ e $3.999$ decorrem do arredondamento inteiro durante a subamostragem estratificada por classe). A Tabela~\ref{tab:ablation_scarcity} e a Figura~\ref{fig:fig5_ablation} registram tanto essa curva de escassez quanto a estabilidade frente ao n\'umero de vizinhos $k \in \{1, 3, 5, 7, 11, 15, 21, 31\}$.
+
+% === TABELA 7: ABLAÇÃO DE ESCASSEZ DE RÓTULOS (DADOS VERIFICADOS DE table_ablation_scarcity.csv) ===
+\begin{table}[htbp]
+\centering
+\caption{Sensibilidade do motor latente (\texttt{FedAvg}, $\alpha = 0{,}1$) \`a fra\c{c}\~ao de prot\'otipos rotulados dispon\'iveis em $\mathbb{R}^{64}$ ($\text{Macro-F1}$ no conjunto de teste).}
+\label{tab:ablation_scarcity}
+\vspace{0.3em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{r r c c c}
+\toprule
+\textbf{Fra\c{c}\~ao Rotulada (\%)} & \textbf{N\textsuperscript{o} de Prot\'otipos} & \textbf{$k$-NN ($L_2$)} & \textbf{$k$-NN (Cosseno)} & \textbf{$k$-NN (Mahalanobis-LW)} \\
+\midrule
+$1{,}0\%$ & $80$ & 0,7674 & \textbf{0,7799} & 0,5221 \\
+$5{,}0\%$ & $397$ & \textbf{0,8125} & 0,7779 & 0,7850 \\
+$10{,}0\%$ & $796$ & 0,7893 & \textbf{0,8174} & 0,7484 \\
+$25{,}0\%$ & $1.998$ & \textbf{0,8403} & 0,8341 & 0,8282 \\
+$50{,}0\%$ & $3.999$ & \textbf{0,8653} & 0,8570 & 0,8606 \\
+$100{,}0\%$ & $8.000$ & 0,8680 & \textbf{0,8690} & 0,8604 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% === FIGURA 6: SUBFIGURAS SEPARADAS (ABLAÇÃO ESCASSEZ + k) ===
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig5a_escassez_rotulos.png}
+\vspace{0.6em}
+
+\includegraphics[width=0.78\textwidth]{fig5b_estabilidade_k_vizinhos.png}
+\caption{Estudo de abla\c{c}\~ao duplo sob \texttt{FedAvg} ($\alpha = 0{,}1$): (a) curva de sensibilidade \`a escassez de prot\'otipos rotulados (escala logar\'itmica de $1\%$ a $100\%$) comparada \`a linha de base do cabe\c{c}alho \texttt{Softmax} nativo ($0{,}2093$); (b) comportamento do $\text{Macro-F1}$ em fun\c{c}\~ao do hiperpar\^ametro $k \in \{1, 3, 5, 7, 11, 15, 21, 31\}$ para as tr\^es m\'etricas de dist\^ancia.}
+\label{fig:fig5_ablation}
+\end{figure}
+
+O painel (a) da Figura~\ref{fig:fig5_ablation} mostra uma propriedade pr\'atica favor\'avel para implanta\c{c}\~oes com or\c{c}amento restrito de rotulagem: com apenas \textbf{$80$ prot\'otipos rotulados ($1\%$)}, o $k$-NN com dist\^ancia de Cosseno j\'a alcan\c{c}a \textbf{$0{,}7799$} de $\text{Macro-F1}$ ($+57{,}06$ pontos percentuais acima dos $0{,}2093$ do cabe\c{c}alho \texttt{Softmax} na Tabela~\ref{tab:hybrid_classifiers}) e o $k$-NN Euclidiano atinge \textbf{$0{,}7674$} ($+55{,}81$ pontos percentuais acima de $0{,}2093$). A partir de $50\%$ do conjunto de prot\'otipos ($3.999$ amostras), todas as tr\^es m\'etricas atingem um plat\^o de satura\c{c}\~ao entre $0{,}8570$ e $0{,}8690$, evidenciando retornos marginais decrescentes acima desse patamar.
+
+Emergem ainda duas li\c{c}\~oes te\'oricas cl\'assicas de Reconhecimento de Padr\~oes:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Regime de alta raz\~ao $m/M$ na m\'etrica de Mahalanobis:} quando $M = 80$ em $m = 64$ dimens\~oes ($c = m/M = 0{,}80$), o mecanismo espectral da Equa\c{c}\~ao~(\ref{eq:lw_spectral}) sob assint\'otica de Kolmogorov explica por que mesmo o estimador regularizado de Ledoit-Wolf enfrenta vari\^ancia elevada na estima\c{c}\~ao dos $m(m+1)/2 = 2.080$ par\^ametros de covari\^ancia, penalizando a m\'etrica para $0{,}5221$ em $1\%$. Conforme $M$ cresce para $1.998$--$8.000$ ($m/M \le 0{,}032$), o condicionamento do branqueamento espectral estabiliza-se e o Mahalanobis-LW converge rapidamente para $0{,}8604$--$0{,}8606$. Portanto, sob escassez extrema de r\'otulos, a m\'etrica angular (Cosseno, imune a varia\c{c}\~oes radiais de norma) ou a Euclidiana s\~ao prefer\'iveis; com massa cr\'itica moderada, todas se equiparam.
+    \item \textbf{Compromisso vi\'es-vari\^ancia no par\^ametro $k$:} conforme previsto pela an\'alise de amostra finita da Se\c{c}\~ao~\ref{sec:fundamentacao} \citep{cover1967, duda2001, hastie2009}, no painel (b) (com registro num\'erico completo em \texttt{table\_ablation\_k\_neighbors.csv}) o regime $k = 1$ sofre com a vari\^ancia dobrada de Bernoulli ($0{,}8369$ em Cosseno, $0{,}8408$ em $L_2$ e $0{,}8421$ em Mahalanobis-LW); o desempenho sobe rapidamente a partir de $k = 3$, atingindo o pico de estabilidade em $k = 11$ para $L_2$ ($0{,}8686$) e Cosseno ($0{,}8695$), e em $k = 3$--$5$ para Mahalanobis-LW ($0{,}8638$ em $k = 3$ e $0{,}8632$ em $k = 5$, mantendo $0{,}8586$ em $k = 11$). Para valores maiores ($k = 21$ e $k = 31$), observa-se queda progressiva, mais acentuada no Mahalanobis-LW ($0{,}8340$ em $k = 31$, frente a $0{,}8581$ em $L_2$ e $0{,}8615$ em Cosseno), porque o volume crescente da hiperesfera extrapola as sub-ilhas compactas de ataques minorit\'arios como \texttt{WebAttack}.
+\end{itemize}
+
+\subsection{Din\^amica de Converg\^encia Rodada a Rodada}
+\label{subsec:res_convergencia}
+
+Para examinar como o desacoplamento evolui durante o pr\'oprio processo de otimiza\c{c}\~ao federada, a Figura~\ref{fig:fig6_convergence} rastreia o $\text{Macro-F1}$ e a Raz\~ao Discriminante de Fisher ($\mathrm{FDR}$) ao longo das $10$ rodadas de comunica\c{c}\~ao em $\alpha = 0{,}1$.
+
+% === FIGURA 7: SUBFIGURAS SEPARADAS (CONVERGÊNCIA RODADA A RODADA) ===
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig6a_convergencia_macro_f1.png}
+\vspace{0.6em}
+
+\includegraphics[width=0.78\textwidth]{fig6b_evolucao_fdr_rodada.png}
+\caption{Din\^amica de converg\^encia rodada a rodada sob Dirichlet $\alpha = 0{,}1$: (a) evolu\c{c}\~ao do $\text{Macro-F1}$ do cabe\c{c}alho \texttt{Softmax} versus $k$-NN Mahalanobis-LW para \texttt{FedAvg} e \texttt{FedProx}; (b) crescimento monot\^onico da Raz\~ao Discriminante de Fisher ($\mathrm{FDR}$) no espa\c{c}o latente ao longo das rodadas.}
+\label{fig:fig6_convergence}
+\end{figure}
+
+O painel (a) da Figura~\ref{fig:fig6_convergence} mostra uma assimetria temporal clara: j\'a na primeira rodada de comunica\c{c}\~ao ($r = 1$), o extrator $f_{\theta^{(1)}}$ organiza vizinhan\c{c}as locais suficientemente discriminativas para que o $k$-NN Mahalanobis ultrapasse $0{,}80$ de $\text{Macro-F1}$ ($\approx 0{,}80$ no \texttt{FedAvg} e $\approx 0{,}81$ no \texttt{FedProx}), evoluindo de forma est\'avel at\'e $0{,}85$--$0{,}86$. Em contrapartida, o cabe\c{c}alho \texttt{Softmax} permanece estagnado entre $0{,}12$ e $0{,}29$ durante todas as dez rodadas, encerrando em $r = 10$ exatamente em $0{,}2093$ (\texttt{FedAvg}) e $0{,}2903$ (\texttt{FedProx}), em plena concord\^ancia com a Tabela~\ref{tab:hybrid_classifiers}. O painel (b) confirma que o treinamento federado refina continuamente a geometria latente: o $\mathrm{FDR}$ cresce de maneira estritamente monot\^onica da Rodada $1$ \`a Rodada $10$, passando de $\approx 0{,}08$ para $0{,}5801$ no \texttt{FedAvg} (fator superior a $7\times$) e de $\approx 0{,}07$ para $0{,}4555$ no \texttt{FedProx} (fator superior a $6\times$), coincidindo com os valores finais da Tabela~\ref{tab:geometry_results}.
+
+\subsection{Valida\c{c}\~ao Distribu\'ida em \texorpdfstring{\textit{Cluster}}{Cluster} Cliente-Servidor Real via TCP/IP}
+\label{subsec:res_tcp}
+
+Por fim, avaliou-se o comportamento do sistema fora do ambiente simulado em mem\'oria, executando a arquitetura cliente-servidor TCP/IP da Se\c{c}\~ao~\ref{subsec:arquitetura_tcp} com $K = 6$ processos clientes isolados, parti\c{c}\~ao Dirichlet $\alpha = 0{,}1$, \texttt{FedProx} ($\mu = 0{,}05$), $E = 2$ \'epocas locais e $R = 10$ rodadas na porta \texttt{:9095}. A Tabela~\ref{tab:network_telemetry} e a Figura~\ref{fig:fig7_telemetry} consolidam os registros exatos de telemetria coletados pelo servidor central.
+
+% === TABELA 8: TELEMETRIA DE REDE TCP/IP (DADOS VERIFICADOS DE network_telemetry_log.csv) ===
+\begin{table}[htbp]
+\centering
+\caption{Telemetria real de rede TCP/IP coletada no servidor central ($K = 6$ processos clientes isolados, Dirichlet $\alpha = 0{,}1$, \texttt{FedProx} $\mu = 0{,}05$, porta \texttt{:9095}).}
+\label{tab:network_telemetry}
+\vspace{0.3em}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{c c c c c c c c c c}
+\toprule
+\textbf{Rod.} & \textbf{Cli.} & \textbf{Down. (MB)} & \textbf{Up. (MB)} & \textbf{Acum. (MB)} & \textbf{Lat. (s)} & \textbf{Softmax} & \textbf{$k$-NN ($L_2$)} & \textbf{Maha-LW} & \textbf{FDR} \\
+\midrule
+1 & 6 & 4,4442 & 4,4522 & 8,8965 & 65,588 & 0,1236 & 0,8230 & 0,8257 & 0,0605 \\
+2 & 6 & 4,4442 & 4,4522 & 17,7929 & 59,492 & 0,1236 & 0,8261 & 0,8254 & 0,0771 \\
+3 & 6 & 4,4442 & 4,4522 & 26,6894 & 67,109 & 0,1236 & 0,8267 & 0,8261 & 0,1041 \\
+4 & 6 & 4,4442 & 4,4522 & 35,5859 & 65,712 & 0,1236 & 0,8264 & 0,8258 & 0,1350 \\
+5 & 6 & 4,4442 & 4,4522 & 44,4824 & 64,417 & 0,1236 & 0,8294 & 0,8261 & 0,1658 \\
+6 & 6 & 4,4442 & 4,4522 & 53,3788 & 61,090 & 0,1236 & 0,8316 & 0,8269 & 0,1942 \\
+7 & 6 & 4,4442 & 4,4522 & 62,2753 & 63,559 & 0,1236 & 0,8329 & 0,8289 & 0,2165 \\
+8 & 6 & 4,4442 & 4,4522 & 71,1718 & 60,479 & 0,1236 & \textbf{0,8338} & 0,8315 & 0,2358 \\
+9 & 6 & 4,4442 & 4,4522 & 80,0682 & 60,674 & 0,1236 & 0,8336 & 0,8328 & 0,2539 \\
+10 & 6 & 4,4442 & 4,4522 & 88,9647 & 59,048 & 0,1236 & 0,8335 & \textbf{0,8328} & \textbf{0,2664} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% === FIGURA 8: SUBFIGURAS SEPARADAS (TELEMETRIA DE REDE TCP/IP) ===
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig7a_eficiencia_comunicacao_mb.png}
+\vspace{0.6em}
+
+\includegraphics[width=0.78\textwidth]{fig7b_telemetria_banda_latencia.png}
+\caption{Telemetria do \textit{cluster} cliente-servidor real sobre \textit{sockets} TCP/IP ($K = 6$ clientes, $\alpha = 0{,}1$): (a) efici\^encia de comunica\c{c}\~ao medindo $\text{Macro-F1}$ em fun\c{c}\~ao dos Megabytes acumulados trafegados; (b) perfil sim\'etrico de banda (\textit{Downlink} vs. \textit{Uplink}) e lat\^encia total por rodada.}
+\label{fig:fig7_telemetry}
+\end{figure}
+
+Os dados da Tabela~\ref{tab:network_telemetry} e da Figura~\ref{fig:fig7_telemetry} demonstram a viabilidade de engenharia da proposta em cen\'arios reais. Cada rodada trafega exatamente $4{,}4442\text{ MB}$ em \textit{Downlink} (servidor para os $6$ clientes, aproximadamente $0{,}741\text{ MB}$ por cliente) e $4{,}4522\text{ MB}$ em \textit{Uplink} (soma dos tensores retornados e metadados de registro), totalizando $8{,}8965\text{ MB}$ por rodada e apenas \textbf{$88{,}9647\text{ MB}$} acumulados ao final das $10$ rodadas, um custo de rede modesto diante dos v\'arios gigabytes de arquivos CSV brutos que seriam exigidos pela centraliza\c{c}\~ao. A lat\^encia m\'edia de sincroniza\c{c}\~ao e treinamento situou-se em $62{,}72\text{ s}$ por rodada (variando entre $59{,}05\text{ s}$ e $67{,}11\text{ s}$).
+
+Destaca-se ainda a efici\^encia de comunica\c{c}\~ao registrada no painel (a) da Figura~\ref{fig:fig7_telemetry}: enquanto o cabe\c{c}alho \texttt{Softmax} permanece travado em $0{,}1236$ ao longo de todos os $88{,}96\text{ MB}$ transferidos, o motor latente j\'a alcan\c{c}a $0{,}8230$ ($L_2$) e $0{,}8257$ (Mahalanobis-LW) ap\'os os primeiros $8{,}90\text{ MB}$ da Rodada~$1$, progredindo de maneira consistente at\'e $0{,}8335$ ($L_2$, com pico de $0{,}8338$ na Rodada~$8$) e $0{,}8328$ (Mahalanobis-LW) na Rodada~$10$, acompanhado de um avan\c{c}o de $+340{,}3\%$ na Raz\~ao Discriminante de Fisher ($0{,}0605 \to 0{,}2664$).
+
+
+\subsection{S\'intese Integrada das Quest\~oes de Pesquisa e Diretrizes Operacionais para SOCs}
+\label{subsec:sintese_soc}
+
+Reunindo os achados das Se\c{c}\~oes~\ref{subsec:res_global} a \ref{subsec:res_tcp}, observa-se que as tr\^es quest\~oes de pesquisa formuladas na Introdu\c{c}\~ao n\~ao atuam de maneira independente, mas comp\~oem um mecanismo causal encadeado. Sob heterogeneidade extrema ($\alpha = 0{,}1$) ou separa\c{c}\~ao por silos temporais ($2017 \leftrightarrow 2018$), a agrega\c{c}\~ao federada induz simultaneamente a fragmenta\c{c}\~ao multimodal dos agrupamentos ($\text{RQ}_1$), a distor\c{c}\~ao severa na escala dos \textit{logits} ($\text{RQ}_2$) e a supress\~ao seletiva dos hiperplanos das classes raras ($\text{RQ}_3$). O encadeamento dessas evid\^encias sugere um erro metodol\'ogico recorrente na avalia\c{c}\~ao de NIDS federados: julgar a qualidade de um treinamento distribu\'ido exclusivamente pelo escore da camada \texttt{Softmax} conduz \`a falsa conclus\~ao de que o codificador neural falhou em aprender a sem\^antica dos ataques, quando na realidade o gargalo restringe-se ao decisor linear final.
+
+Sob a perspectiva pr\'atica de engenharia em centros de opera\c{c}\~oes de seguran\c{c}a, a Tabela~\ref{tab:soc_guidelines} traduz os resultados experimentais em recomenda\c{c}\~oes concretas de escolha de m\'etrica e configura\c{c}\~ao conforme o cen\'ario operacional enfrentado pela organiza\c{c}\~ao.
+
+% === TABELA 9: DIRETRIZES OPERACIONAIS PARA SOCs ===
+\begin{table}[htbp]
+\centering
+\caption{Diretrizes operacionais para implanta\c{c}\~ao de NIDS federados com desacoplamento latente segundo o perfil de dados e restri\c{c}\~oes de engenharia do SOC.}
+\label{tab:soc_guidelines}
+\vspace{0.3em}
+\small
+\begin{tabularx}{\textwidth}{p{3.9cm} p{4.2cm} X}
+\toprule
+\textbf{Cen\'ario Operacional} & \textbf{Configura\c{c}\~ao Recomendada} & \textbf{Justificativa Baseada nos Experimentos} \\
+\midrule
+Escassez extrema de r\'otulos ($M \le 100$) & $k$-NN (Cosseno), $k \in \{5, 7\}$ & Alcan\c{c}a $0{,}7799$ de $\text{Macro-F1}$ com apenas $80$ prot\'otipos ($1\%$), evitando a vari\^ancia da matriz de covari\^ancia em alta raz\~ao $m/M$. \\
+Or\c{c}amento moderado ($M \ge 2.000$) & $k$-NN ($L_2$ ou Mahalanobis-LW), $k \in \{7, 11\}$ & Satura na faixa $0{,}858$--$0{,}870$; o branqueamento espectral via Ledoit-Wolf corrige correla\c{c}\~oes latentes sem singularidade. \\
+Silos heterog\^eneos multi-dom\'inio & \texttt{FedAvg}/\texttt{FedProx} + BN sem \textit{running stats} & Ret\'em $95{,}7\%$ do teto centralizado ($0{,}8603$ vs. $0{,}8989$) em silos $2017 \leftrightarrow 2018$, mantendo $\mathrm{RC} > 52$. \\
+Bloqueio automatizado baseado em limiar & \texttt{FedProx} + \textit{Temperature Scaling} ($T^*$) & Reduz o $\mathrm{ECE}$ inicial em at\'e $40{,}8\%$ via termo proximal e em at\'e $29{,}7\%$ adicionais no p\'os-ajuste sobre valida\c{c}\~ao. \\
+Restri\c{c}\~ao severa de banda WAN & Encerramento precoce ($R \le 3$) + Motor Latente & J\'a na Rodada~$1$ ($8{,}90\text{ MB}$ totais entre $6$ clientes TCP), o motor latente atinge $0{,}8230$ ($L_2$) e $0{,}8257$ (Maha-LW) contra $0{,}1236$ do \texttt{Softmax}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Essa matriz de decis\~ao ilustra o valor complementar entre m\'etodos cl\'assicos de Reconhecimento de Padr\~oes e arquiteturas neurais distribu\'idas. Em vez de exigir ciclos dispendiosos de comunica\c{c}\~ao ou protocolos complexos de corre\c{c}\~ao de gradientes que dobram o tr\'afego de rede \citep{karimireddy2020}, o aproveitamento expl\'icito da geometria do espa\c{c}o latente oferece um caminho simples, audit\'avel e de baixo custo computacional para viabilizar NIDS federados em ambientes reais.
+
+\subsection{Limita\c{c}\~oes e Amea\c{c}as \`a Validade}
+\label{subsec:limitacoes}
+
+Uma avalia\c{c}\~ao honesta dos resultados requer explicitar quatro limita\c{c}\~oes do protocolo atual. Em primeiro lugar, a etapa p\'os-federa\c{c}\~ao do motor latente pressup\~oe a disponibilidade de um pequeno conjunto de prot\'otipos rotulados no servidor (ou em um reposit\'orio de valida\c{c}\~ao compartilhado) para indexar o $k$-NN e ajustar $T^*$. Embora a abla\c{c}\~ao da Se\c{c}\~ao~\ref{subsec:res_ablacao} mostre que $80$ a $400$ fluxos j\'a viabilizam a recupera\c{c}\~ao, cen\'arios estritamente \textit{zero-label} no servidor demandariam a agrega\c{c}\~ao federada de prot\'otipos sint\'eticos ou centr\'oides privados com ru\'ido diferencial, na linha de \citet{tan2022fedproto}.
+
+Em segundo lugar, a complexidade de consulta do $k$-NN exato escala linearmente com o n\'umero de prot\'otipos $M$. Para $M \in [397;\, 6.000]$ em $\mathbb{R}^{64}$, o tempo de infer\^encia em lote mant\'em-se reduzido; todavia, em enlaces de alt\'issima vaz\~ao (acima de $10\text{ Gbps}$), recomenda-se substituir a busca exata por \'indices aproximados de vizinhos mais pr\'oximos (como HNSW ou FAISS) sobre os vetores branqueados $\tilde{\mathbf{z}}\mathbf{W}_{\mathrm{LW}}$. Em terceiro lugar, o protocolo TCP/IP implementado opera em texto claro dentro de rede local controlada; em implanta\c{c}\~oes inter-organizacionais abertas, o canal deve ser encapsulado em TLS~1.3 com autentica\c{c}\~ao m\'utua (mTLS) e prote\c{c}\~oes contra ataques de infer\^encia de gradientes. Por fim, as avalia\c{c}\~oes assumem clientes honestos, n\~ao contemplando participantes maliciosos (\textit{byzantine model poisoning}), t\'opico reservado para extens\~ao futura.
+
+% =========================================================================================
+% SEÇÃO 6: CONCLUSÕES E TRABALHOS FUTUROS
+% =========================================================================================
+\section{Conclus\~oes e Trabalhos Futuros}
+\label{sec:conclusoes}
+
+Este trabalho analisou em profundidade como a heterogeneidade estat\'istica N\~ao-IID e a deriva de dom\'inio entre gera\c{c}\~oes distintas de infraestrutura (\textbf{CIC-IDS2017} e \textbf{CSE-CIC-IDS2018}, $601.393$ fluxos em $68$ atributos ativos) deformam a geometria do espa\c{c}o latente e degradam a calibra\c{c}\~ao probabil\'istica no Aprendizado Federado aplicado \`a Detec\c{c}\~ao de Intrus\~ao em Redes.
+
+As evid\^encias matem\'aticas e experimentais permitem sintetizar tr\^es conclus\~oes principais:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{O colapso do Aprendizado Federado N\~ao-IID em NIDS \'e superficial, n\~ao estrutural:} tanto a Proposi\c{c}\~ao~\ref{prop:head_drift} quanto os experimentos demonstram que a queda severa do \texttt{Softmax} ($0{,}8989 \to 0{,}2093$ em $\alpha = 0{,}1$, zerando quatro fam\'ilias de ataque) decorre do vi\'es acumulado na camada linear de sa\'ida. A auditoria geom\'etrica ($\mathrm{FDR}$, Silhueta, $\mathrm{DBI}$, $\mathrm{RC} > 41$) e as proje\c{c}\~oes UMAP comprovam que, embora os agrupamentos se fragmentem em m\'ultiplas sub-ilhas por cliente e ano, a vizinhan\c{c}a local dos \textit{deep embeddings} em $\mathbb{R}^{64}$ mant\'em-se discriminativa.
+    \item \textbf{Classificadores cl\'assicos baseados em dist\^ancia restauram a detec\c{c}\~ao de classes minorit\'arias com baixo custo:} acoplar $k$-NN (Euclidiano, Cosseno ou Mahalanobis regularizado por Ledoit-Wolf) sobre o extrator federado congelado recupera o $\text{Macro-F1}$ para $0{,}8454$--$0{,}8603$ (at\'e $+64{,}76$ pontos percentuais), resgata todas as quatro classes zeradas para a faixa de $0{,}74$--$0{,}89$, opera eficientemente j\'a com $80$ prot\'otipos rotulados ($1\% \to 0{,}7799$ via Cosseno) e valida-se em processos TCP/IP reais consumindo apenas $88{,}96\text{ MB}$ em $10$ rodadas.
+    \item \textbf{A auditoria de calibra\c{c}\~ao \'e indispens\'avel para decis\~oes automatizadas em SOCs:} sob heterogeneidade extrema, o $\mathrm{ECE}$ do cabe\c{c}alho \texttt{Softmax} cresce $38{,}3$ vezes ($0{,}0046 \to 0{,}1777$). A combina\c{c}\~ao de regulariza\c{c}\~ao proximal (\texttt{FedProx}) com \textit{Temperature Scaling} p\'os-hoc reduz sistematicamente a superconfian\c{c}a em $100\%$ dos cen\'arios federados avaliados.
+\end{enumerate}
+
+Como desdobramentos futuros desta pesquisa no programa de mestrado, destacam-se tr\^es frentes: (i) estender a harmoniza\c{c}\~ao multi-dom\'inio para incorporar ataques volum\'etricos de reflex\~ao e amplifica\c{c}\~ao do conjunto \textbf{CIC-DDoS2019}, construindo um cen\'ario inter-anual de tr\^es gera\c{c}\~oes; (ii) evoluir o protocolo TCP/IP para um esquema de aprendizado federado de prot\'otipos e covari\^ancias regularizadas com privacidade diferencial (\textit{Federated Prototype \& Metric Learning}), dispensando completamente a camada \texttt{Softmax} e a base de prot\'otipos rotulados no servidor; e (iii) investigar a resili\^encia geom\'etrica do espa\c{c}o latente frente a clientes bizantinos executando envenenamento de r\'otulos ou de gradientes (\textit{model poisoning}).
+
+% =========================================================================================
+% SEÇÃO 7: REPRODUTIBILIDADE (EXIGIDA PELO ROTEIRO DO PROFESSOR)
+% =========================================================================================
+\section{Reprodutibilidade e Disponibilidade de Artefatos}
+\label{sec:reprodutibilidade}
+
+Com o objetivo de assegurar total transpar\^encia cient\'ifica e permitir a verifica\c{c}\~ao independente de todos os resultados, tabelas e figuras reportados neste artigo, o c\'odigo-fonte integral, os \textit{notebooks} do Google Colab, o orquestrador local, a implementa\c{c}\~ao cliente-servidor TCP/IP, o c\'odigo LaTeX do manuscrito e os slides da apresenta\c{c}\~ao encontram-se dispon\'iveis publicamente em reposit\'orio GitHub:
+
+\begin{center}
+    \url{https://github.com/stehmaria/Reconhecimento-de-Padroes}
+\end{center}
+
+Todos os experimentos utilizam semente aleat\'oria fixa (\texttt{--seed 42}) e suportam execu\c{c}\~ao tanto em modo completo sobre os arquivos CSV oficiais do CIC-IDS2017 e CSE-CIC-IDS2018 quanto em modo sint\'etico r\'apido (\texttt{--synthetic\_demo}) para valida\c{c}\~ao imediata do ambiente. A estrutura de artefatos no diret\'orio \texttt{PoC/Analise de dados Non-IID/} organiza-se em tr\^es m\'odulos principais:
+\begin{itemize}[leftmargin=1.5em]
+    \item \texttt{federated\_ids\_pattern\_recognition.py}: pipeline base de harmoniza\c{c}\~ao $2017+2018$, treinamento centralizado/\texttt{FedAvg}/\texttt{FedProx} com exporta\c{c}\~ao de \textit{checkpoints} em \texttt{checkpoints/}, c\'alculo das m\'etricas geom\'etricas e de calibra\c{c}\~ao, e gera\c{c}\~ao da Figura~\ref{fig:fig1_recovery} (\texttt{fig1\_latent\_classifier\_recovery.png}) e das Tabelas~\ref{tab:hybrid_classifiers}, \ref{tab:geometry_results} e \ref{tab:calibration_results}.
+    \item \texttt{generate\_deep\_analysis\_plots.py}: m\'odulo de an\'alise profunda que reutiliza os \textit{checkpoints} do m\'odulo base para gerar as proje\c{c}\~oes UMAP (Figura~\ref{fig:fig2_umap}, \texttt{fig2\_umap\_grade\_2x2.png}), diagn\'ostico por classe e matrizes de confus\~ao (Figura~\ref{fig:fig3_confusion}, \texttt{fig3a}--\texttt{fig3c}, e Tabela~\ref{tab:per_class_attack}), diagramas de confiabilidade (Figura~\ref{fig:fig4_calibration}, \texttt{fig4\_calibracao\_grade\_2x2.png}), curvas de abla\c{c}\~ao de escassez de r\'otulos e sensibilidade a $k$ (Figura~\ref{fig:fig5_ablation}, \texttt{fig5a}--\texttt{fig5b}, Tabela~\ref{tab:ablation_scarcity} e \texttt{table\_ablation\_k\_neighbors.csv}) e converg\^encia rodada a rodada (Figura~\ref{fig:fig6_convergence}, \texttt{fig6a}--\texttt{fig6b}).
+    \item \texttt{fl\_real\_network\_cluster.py}: arquitetura cliente-servidor real via \textit{sockets} TCP/IP (\texttt{--role cluster}, \texttt{server} e \texttt{client}), respons\'avel pelo isolamento f\'isico dos \textit{shards} (\texttt{client\_k.pt}) e pela gera\c{c}\~ao da Tabela~\ref{tab:network_telemetry} e da Figura~\ref{fig:fig7_telemetry} (\texttt{fig7a}--\texttt{fig7b}); o diagrama arquitetural corresponde \`a Figura~\ref{fig:arquitetura_tcp} (\texttt{diagrama.jpeg}).
+\end{itemize}
+
+% =========================================================================================
+% DECLARAÇÕES (PADRÃO DO TEMPLATE ARXIV DO PROFESSOR)
+% =========================================================================================
+\section*{Declara\c{c}\~oes}
+
+\subsection*{Financiamento}
+Este trabalho foi desenvolvido no \^ambito da disciplina de Reconhecimento de Padr\~oes do Programa de P\'os-Gradua\c{c}\~ao em Ci\^encia da Computa\c{c}\~ao da Universidade Federal de S\~ao Carlos (UFSCar).
+
+\subsection*{Conflito de interesses}
+A autora declara n\~ao haver conflitos de interesse financeiros ou pessoais que possam ter influenciado os resultados reportados neste artigo.
+
+\subsection*{Disponibilidade de dados}
+Os conjuntos de dados originais utilizados nos experimentos (\textbf{CIC-IDS2017} e \textbf{CSE-CIC-IDS2018}) s\~ao de acesso p\'ublico e disponibilizados pelo \textit{Canadian Institute for Cybersecurity} (University of New Brunswick) em \url{https://www.unb.ca/cic/datasets/}.
+
+% =========================================================================================
+% REFERÊNCIAS BIBLIOGRÁFICAS (COMPILADAS VIA BIBTEX / references.bib)
+% =========================================================================================
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+% =========================================================================================
+% APÊNDICES (COMPLETUDE TÉCNICA E REPRODUTIBILIDADE)
+% =========================================================================================
+\clearpage
+\appendix
+
+\section{Resumo Completo de Hiperpar\^ametros e Ambiente Experimental}
+\label{app:hiperparametros}
+
+A Tabela~\ref{tab:hyperparams} consolida todos os hiperpar\^ametros de pr\'e-processamento, arquitetura neural, otimiza\c{c}\~ao federada, motor latente e comunica\c{c}\~ao em rede empregados nos experimentos das Se\c{c}\~oes~\ref{subsec:res_global} a \ref{subsec:res_tcp}, facilitando a reprodu\c{c}\~ao exata em ambientes locais ou em nuvem.
+
+\begin{table}[htbp]
+\centering
+\caption{Hiperpar\^ametros e configura\c{c}\~oes de execu\c{c}\~ao utilizados em todos os m\'odulos experimentais.}
+\label{tab:hyperparams}
+\vspace{0.3em}
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Componente} & \textbf{Par\^ametro} & \textbf{Valor Adotado e Justificativa} \\
+\midrule
+Pr\'e-processamento & Limite por CSV & $35.000$ linhas (Base/Parte 1) e $30.000$ linhas (Parte 2 TCP), estratificado por classe \\
+Pr\'e-processamento & Filtragem de vari\^ancia & Descarte de colunas com $\operatorname{Var}(X_j) \le 10^{-8}$ ($77 \to 68$ features ativas) \\
+Pr\'e-processamento & Escalonamento & \texttt{RobustScaler} ajustado no treino + \textit{clipping} em $[-15{,}0;\, 15{,}0]$ \\
+Particionamento & Split global & $70\%$ treino ($420.975$), $15\%$ valida\c{c}\~ao ($90.209$), $15\%$ teste ($90.209$) \\
+Particionamento & Dirichlet $\alpha$ & $\alpha \in \{1{,}0;\, 0{,}1\}$ com $K = 10$ clientes (Base/Parte 1) e $K = 6$ (Parte 2 TCP) \\
+Arquitetura Neural & \texttt{TabularPatternRecognitionNet} & $68 \to 256 \to \text{Res}(256) \to 128 \to 64 \to 7$; \texttt{SiLU}; \textit{Dropout} $0{,}15$ \\
+Normaliza\c{c}\~ao & \texttt{BatchNorm1d} & \texttt{track\_running\_stats=False} para estabilidade sob \textit{feature shift} \\
+Otimiza\c{c}\~ao Central. & Otimizador / \'Epocas & \texttt{AdamW} ($\eta = 10^{-3}$, \textit{weight decay} $= 10^{-4}$), lote $256$, $10$ \'epocas \\
+Otimiza\c{c}\~ao Federada & Otimizador local & SGD ($\eta = 0{,}005$, momento $0{,}9$, \textit{weight decay} $= 10^{-4}$, \textit{clip} $5{,}0$) \\
+Otimiza\c{c}\~ao Federada & Rodadas / \'Epocas locais & $R = 10$ rodadas globais, $E = 2$ \'epocas locais, lote $128$ \\
+Otimiza\c{c}\~ao Federada & Termo proximal $\mu$ & $\mu = 0{,}0$ (\texttt{FedAvg}) e $\mu = 0{,}05$ (\texttt{FedProx}) \\
+Calibra\c{c}\~ao & \textit{Temperature Scaling} & Otimiza\c{c}\~ao L-BFGS-B em $\mathcal{D}_{\mathrm{val}}$ com $T \in [0{,}05;\, 10{,}0]$; $\mathrm{ECE}$ em $15$ bins \\
+Motor Latente & $k$-NN & $k = 7$ (padr\~ao), vota\c{c}\~ao ponderada por $1/D$, $6.000$ prot\'otipos padronizados \\
+Motor Latente & Mahalanobis-LW & Estimador \texttt{LedoitWolf} + branqueamento espectral com piso de autovalor $10^{-8}$ \\
+Baselines Cl\'assicos & SVM (RBF) & $C = 2{,}0$, \texttt{class\_weight="balanced"} sobre os mesmos $6.000$ prot\'otipos \\
+Visualiza\c{c}\~ao & UMAP & \texttt{n\_neighbors=15}, \texttt{min\_dist=0.12}, m\'etrica Euclidiana, amostra estratificada \\
+Rede TCP/IP & Framing / Porta & \textit{Socket} TCP porta \texttt{9095}, cabe\c{c}alho \texttt{>Q} ($8$ bytes) + \texttt{torch.save} bin\'ario \\
+Hardware & Acelerador & GPU NVIDIA Tesla T4 ($16\text{ GB}$ VRAM), CUDA, semente global \texttt{seed = 42} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Mapeamento Can\^onico de Atributos entre CIC-IDS2017 e CSE-CIC-IDS2018}
+\label{app:mapeamento}
+
+Para viabilizar a integra\c{c}\~ao inter-anual sem perda de significado f\'isico dos fluxos de rede, a Tabela~\ref{tab:feature_mapping_full} registra os principais grupos de descritores harmonizados entre a nomenclatura abreviada do \texttt{CICFlowMeter-V3} (CSE-CIC-IDS2018) e o padr\~ao descritivo do CIC-IDS2017. Os nove atributos descartados automaticamente pelo filtro de vari\^ancia nula correspondem a contadores de pacotes em modo \textit{bulk} e sinalizadores \texttt{URG}/\texttt{CWE} que permanecem identicamente zerados em todos os fluxos processados.
+
+\begin{table}[htbp]
+\centering
+\caption{Exemplos representativos do dicion\'ario de harmoniza\c{c}\~ao estrutural de atributos entre o CSE-CIC-IDS2018 e o esquema can\^onico do CIC-IDS2017.}
+\label{tab:feature_mapping_full}
+\vspace{0.3em}
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Nomenclatura (2018)} & \textbf{Atributo Can\^onico (2017)} & \textbf{Interpreta\c{c}\~ao F\'isica / Estat\'istica no Fluxo} \\
+\midrule
+\texttt{Flow Duration} & \texttt{Flow Duration} & Dura\c{c}\~ao total do fluxo bidirecional em microssegundos \\
+\texttt{Tot Fwd Pkts} & \texttt{Total Fwd Packets} & N\'umero total de pacotes na dire\c{c}\~ao origem $\to$ destino \\
+\texttt{Tot Bwd Pkts} & \texttt{Total Backward Packets} & N\'umero total de pacotes na dire\c{c}\~ao destino $\to$ origem \\
+\texttt{TotLen Fwd Pkts} & \texttt{Total Length of Fwd Packets} & Volume agregado em bytes na dire\c{c}\~ao direta \\
+\texttt{Fwd Pkt Len Mean} & \texttt{Fwd Packet Length Mean} & Comprimento m\'edio dos pacotes na dire\c{c}\~ao direta \\
+\texttt{Bwd Pkt Len Std} & \texttt{Bwd Packet Length Std} & Desvio padr\~ao do tamanho dos pacotes na dire\c{c}\~ao reversa \\
+\texttt{Flow Byts/s} & \texttt{Flow Bytes/s} & Vaz\~ao de bytes por segundo do fluxo bidirecional \\
+\texttt{Flow Pkts/s} & \texttt{Flow Packets/s} & Taxa de pacotes por segundo do fluxo bidirecional \\
+\texttt{Flow IAT Mean} & \texttt{Flow IAT Mean} & Tempo m\'edio entre chegadas consecutivas de pacotes (IAT) \\
+\texttt{Fwd IAT Tot} & \texttt{Fwd IAT Total} & Soma dos intervalos entre pacotes sucessivos na dire\c{c}\~ao direta \\
+\texttt{Bwd IAT Max} & \texttt{Bwd IAT Max} & Maior intervalo entre pacotes consecutivos na dire\c{c}\~ao reversa \\
+\texttt{Fwd Header Len} & \texttt{Fwd Header Length} & Total de bytes gastos em cabe\c{c}alhos na dire\c{c}\~ao direta \\
+\texttt{Pkt Len Var} & \texttt{Packet Length Variance} & Vari\^ancia global do comprimento dos pacotes do fluxo \\
+\texttt{SYN Flag Cnt} & \texttt{SYN Flag Count} & Contagem de pacotes com sinalizador TCP \texttt{SYN} ativo \\
+\texttt{PSH Flag Cnt} & \texttt{PSH Flag Count} & Contagem de pacotes com sinalizador TCP \texttt{PUSH} ativo \\
+\texttt{ACK Flag Cnt} & \texttt{ACK Flag Count} & Contagem de pacotes com sinalizador TCP \texttt{ACK} ativo \\
+\texttt{Down/Up Ratio} & \texttt{Down/Up Ratio} & Raz\~ao entre tr\'afego de descarga e envio no fluxo \\
+\texttt{Pkt Size Avg} & \texttt{Average Packet Size} & Tamanho m\'edio global dos pacotes transferidos \\
+\texttt{Init Fwd Win Byts} & \texttt{Init\_Win\_bytes\_forward} & Bytes anunciados na janela TCP inicial na dire\c{c}\~ao direta \\
+\texttt{Init Bwd Win Byts} & \texttt{Init\_Win\_bytes\_backward} & Bytes anunciados na janela TCP inicial na dire\c{c}\~ao reversa \\
+\texttt{Fwd Act Data Pkts} & \texttt{act\_data\_pkt\_fwd} & Contagem de pacotes com carga \'util TCP efetiva na dire\c{c}\~ao direta \\
+\texttt{Active Mean} & \texttt{Active Mean} & Tempo m\'edio de atividade cont\'inua do fluxo antes de ociosidade \\
+\texttt{Idle Max} & \texttt{Idle Max} & Tempo m\'aximo de inatividade registrado antes de retomada \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

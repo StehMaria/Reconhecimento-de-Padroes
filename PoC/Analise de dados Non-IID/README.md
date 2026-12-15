@@ -8,7 +8,7 @@ Diferentemente de simulações puramente em memória, cada **Cliente Federado** 
 
 ## 1. Visão Geral da Arquitetura de Rede
 
-![Arquitetura Cliente-Servidor Federada](./images/diagrama.jpeg)
+![Arquitetura Cliente-Servidor Federada](./imagens/diagrama.jpeg)
 
 
 ### Principais Características de Engenharia e Segurança
@@ -56,6 +56,6 @@ Esta seção apresenta o mapeamento entre o escopo validado, os requisitos forma
 - [x] **Bibliotecas Python recomendadas:** `PyTorch`, `scikit-learn`, `scipy`, `pandas`, `matplotlib`, `umap-learn`.
 - [x] **Códigos reproduzíveis (Local e Colab):** Scripts locais, orquestrador unificado, notebooks Colab (`base.ipynb` e `parte1_e_parte2.ipynb`) e modo `--synthetic_demo`.
 - [x] **Apresentação formato conferência:** Deck de 15 slides em `.pptx` / `.pdf` e vídeo de 15 a 25 minutos.
-- [ ] **Verificação final pré-entrega:**
-  - [ ] Confirmar idioma final do PDF submetido (versão em inglês caso exigido estritamente pelo roteiro, ou confirmar aceite em português).
-  - [ ] Subir o PDF final do artigo (`artigo/main.pdf`), o PDF da apresentação e o link do vídeo no YouTube no repositório GitHub.
+- [x] **Verificação final pré-entrega:**
+  - [x] Confirmar idioma final do PDF submetido (versão em inglês caso exigido estritamente pelo roteiro).
+  - [x] Subir o PDF final do artigo (`artigo/main.pdf`), o PDF da apresentação e o link do vídeo no YouTube no repositório GitHub.
