@@ -8,11 +8,11 @@ Este documento descreve o procedimento completo para configurar o ambiente e rep
 
 A estrutura do projeto é composta por três scripts Python principais que operam de forma modular:
 
-1. **`federated_ids_pattern_recognition-v2.py` (Módulo Base):** Implementa a leitura, higienização e harmonização dos arquivos CSV do `CIC-IDS2017` e do `CSE-CIC-IDS2018` ($601.393$ amostras, $d = 68$ atributos ativos, $C = 7$ classes), além do treinamento centralizado e federado (`FedAvg` e `FedProx`). Gera a tabela principal (`table_results_2017_2018.tex`) e a **Figura 1**.
-2. **`generate_deep_analysis_plots.py` (Parte 1 — Análise Profunda):** Importa dinamicamente as funções e classes do módulo base (`federated_ids_pattern_recognition-v2.py`) e executa análises complementares de Reconhecimento de Padrões, gerando as **Figuras 2 a 6** (projeção UMAP/t-SNE, matrizes de confusão e F1 por classe de ataque, diagramas de confiabilidade ECE, curvas de escassez de rótulos de $1\%$ a $100\%$ e convergência por rodada) e as tabelas detalhadas em CSV e LaTeX.
+1. **`federated_ids_pattern_recognition.py` (Módulo Base):** Implementa a leitura, higienização e harmonização dos arquivos CSV do `CIC-IDS2017` e do `CSE-CIC-IDS2018` ($601.393$ amostras, $d = 68$ atributos ativos, $C = 7$ classes), além do treinamento centralizado e federado (`FedAvg` e `FedProx`). Gera a tabela principal (`table_results_2017_2018.tex`) e a **Figura 1**.
+2. **`generate_deep_analysis_plots.py` (Parte 1 — Análise Profunda):** Importa dinamicamente as funções e classes do módulo base (`federated_ids_pattern_recognition.py`) e executa análises complementares de Reconhecimento de Padrões, gerando as **Figuras 2 a 6** (projeção UMAP/t-SNE, matrizes de confusão e F1 por classe de ataque, diagramas de confiabilidade ECE, curvas de escassez de rótulos de $1\%$ a $100\%$ e convergência por rodada) e as tabelas detalhadas em CSV e LaTeX.
 3. **`fl_real_network_cluster.py` (Parte 2 — Arquitetura Cliente-Servidor TCP/IP):** Também importa o módulo base e instancia um Servidor Central TCP/IP (porta `9095`) e processos Clientes independentes que trocam tensores serializados em rede real, gerando a **Figura 7** e os logs de telemetria de banda e latência (`network_telemetry_log.csv`).
 
-> **Nota sobre independência de execução:** Os scripts da Parte 1 e da Parte 2 **não dependem dos arquivos de saída (CSVs)** gerados previamente pelo módulo base; eles exigem apenas que o arquivo `federated_ids_pattern_recognition-v2.py` esteja presente no mesmo diretório para importação das funções de carregamento e modelagem.
+> **Nota sobre independência de execução:** Os scripts da Parte 1 e da Parte 2 **não dependem dos arquivos de saída (CSVs)** gerados previamente pelo módulo base; eles exigem apenas que o arquivo `federated_ids_pattern_recognition.py` esteja presente no mesmo diretório para importação das funções de carregamento e modelagem.
 
 ---
 
@@ -45,7 +45,7 @@ Em uma célula do notebook, executa-se:
 
 ```python
 !git clone https://github.com/stehmaria/Reconhecimento-de-Padroes.git /content/Reconhecimento-de-Padroes
-%cd "/content/Reconhecimento-de-Padroes/Análise de dados Non-IID"
+%cd "/content/Reconhecimento-de-Padroes/PoC/Analise de dados Non-IID"
 !pip install -q -r requirements.txt
 ```
 
@@ -56,7 +56,7 @@ Em uma célula do notebook, executa-se:
 ### Passo 4: Execução dos Experimentos
 1. **Experimento Base (Opcional, caso ainda não tenha sido executado):**
    ```bash
-   !python3 federated_ids_pattern_recognition-v2.py \
+   !python3 federated_ids_pattern_recognition.py \
        --dir_2017 ./data/CIC-IDS2017 \
        --dir_2018 ./data/CIC-IDS2018 \
        --partition_mode both \
@@ -105,8 +105,8 @@ A execução local requer Python $3.10+$ e recomenda-se o mínimo de $16\text{ G
 
 ### Passo 1: Clonagem e Criação do Ambiente Virtual
 ```bash
-git clone https://github.com/stehmaria/Projetos.git
-cd "Projetos/Análise de dados Non-IID"
+git clone https://github.com/stehmaria/Reconhecimento-de-Padroes.git
+cd "Reconhecimento-de-Padroes/Analise de dados Non-IID"
 python -m venv venv
 ```
 

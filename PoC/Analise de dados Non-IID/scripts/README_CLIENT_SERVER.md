@@ -1,6 +1,6 @@
 # Arquitetura Cliente-Servidor Federada Real via TCP/IP (`CIC-IDS2017` + `CSE-CIC-IDS2018`)
 
-Este documento descreve a **Parte 2** do projeto (`scripts/fl_real_network_cluster.py`), que implementa uma arquitetura distribuída real de Aprendizado Federado baseada em **sockets TCP/IP** com serialização binária de tensores PyTorch e telemetria de rede em tempo real.
+Este documento descreve a **Parte 2** do projeto (`local/fl_real_network_cluster.py`), que implementa uma arquitetura distribuída real de Aprendizado Federado baseada em **sockets TCP/IP** com serialização binária de tensores PyTorch e telemetria de rede em tempo real.
 
 ![Arquitetura Cliente-Servidor Federada](./images/diagrama.jpeg)
 
@@ -18,13 +18,13 @@ Diferentemente de simulações em memória, o servidor central e os clientes ope
 
 ## 2. Modos de Execução
 
-> **Pré-requisito:** Execute os comandos a partir da pasta `scripts/` (ou utilize o orquestrador unificado `scripts/run_all_local.py`).
+> **Pré-requisito:** Execute os comandos a partir da pasta `local/` (ou utilize o orquestrador unificado `local/orquestrador_unificado_local.py`).
 
 ### Opção A: Modo Cluster Automático (Servidor + Clientes em 1 comando)
 Prepara os *shards* isolados, sobe o servidor TCP em segundo plano e dispara os $K$ processos clientes automaticamente:
 
 ```bash
-cd scripts
+cd local
 python3 fl_real_network_cluster.py \
     --role cluster \
     --dir_2017 "/caminho/para/CIC-IDS2017" \
@@ -44,7 +44,7 @@ python3 fl_real_network_cluster.py \
 
 **1. Preparar os *shards* isolados em disco:**
 ```bash
-cd scripts
+cd local
 python3 fl_real_network_cluster.py \
     --role prepare \
     --dir_2017 "/caminho/para/CIC-IDS2017" \
