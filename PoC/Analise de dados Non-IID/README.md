@@ -19,13 +19,7 @@ Diferentemente de simulações puramente em memória, cada **Cliente Federado** 
 
 ---
 
-## 2. Estrutura de Arquivos do Repositório
-
-
-
-
-
-## 3. Checklist de Aderência — Proposta Validada vs. Entregas do Projeto
+## 2. Checklist de Aderência — Proposta Validada vs. Entregas do Projeto
 
 Esta seção apresenta o mapeamento entre o escopo validado, os requisitos formais do roteiro da atividade e os artefatos efetivamente implementados e validados neste repositório.
 
