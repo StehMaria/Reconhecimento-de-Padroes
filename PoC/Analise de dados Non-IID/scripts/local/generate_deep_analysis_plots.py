@@ -116,6 +116,10 @@ def train_federated_with_history(
       - Macro-F1 do k-NN Euclidiano sobre os embeddings da rodada r;
       - Razão Discriminante de Fisher (FDR) da rodada r.
     """
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
     global_model = mod.TabularPatternRecognitionNet(input_dim, embedding_dim, num_classes).to(device)
     criterion = nn.CrossEntropyLoss()
     total_samples = sum(len(idxs) for idxs in client_partitions.values())
@@ -173,13 +177,16 @@ def train_federated_with_history(
 
         # Avaliação rápida ao final da rodada r
         _, _, Z_tr_r = mod.extract_embeddings_and_logits(global_model, X_train[proto_idx], device=device)
-        _, probs_te_r, Z_te_r = mod.extract_embeddings_and_logits(global_model, X_test[eval_idx], device=device)
+        if r == rounds:
+            _, probs_te_r, Z_te_r = mod.extract_embeddings_and_logits(global_model, X_test, device=device)
+            y_te_sub, yr_te_sub = y_test, years_test
+        else:
+            _, probs_te_r, Z_te_r = mod.extract_embeddings_and_logits(global_model, X_test[eval_idx], device=device)
+            y_te_sub, yr_te_sub = y_test[eval_idx], years_test[eval_idx]
 
         y_tr_sub = y_train[proto_idx]
-        y_te_sub = y_test[eval_idx]
-
         soft_f1 = float(f1_score(y_te_sub, np.argmax(probs_te_r, axis=1), average="macro"))
-        geom_r = mod.compute_latent_geometry_metrics(Z_te_r, y_te_sub, years_test[eval_idx], seed=seed)
+        geom_r = mod.compute_latent_geometry_metrics(Z_te_r, y_te_sub, yr_te_sub, seed=seed)
 
         scaler_z = StandardScaler()
         Z_tr_s = scaler_z.fit_transform(Z_tr_r)
@@ -382,7 +389,7 @@ def plot_fig4_reliability_diagrams(
     if len(calib_models_data) == 1:
         axes = [axes]
 
-    n_bins = 12
+    n_bins = 15
     bin_centers = np.linspace(0.5 / n_bins, 1.0 - 0.5 / n_bins, n_bins)
 
     for ax, (title, (probs_pre, probs_post, y_true)) in zip(axes, calib_models_data.items()):
@@ -516,6 +523,16 @@ def plot_fig5_ablation_scarcity_and_k(
         k_cos_f1.append(float(f1_score(y_test, kc.predict(Z_test_s), average="macro")))
         k_maha_f1.append(float(f1_score(y_test, km.predict(Z_test_maha), average="macro")))
 
+    df_k = pd.DataFrame({
+        "k_Neighbors": k_values,
+        "kNN_Euclidean_MacroF1": k_euc_f1,
+        "kNN_Cosine_MacroF1": k_cos_f1,
+        "kNN_Mahalanobis_LW_MacroF1": k_maha_f1,
+    })
+    df_k.to_csv(os.path.join(output_dir, "table_ablation_k_neighbors.csv"), index=False)
+    with open(os.path.join(output_dir, "table_ablation_k_neighbors.tex"), "w", encoding="utf-8") as f:
+        f.write(df_k.to_latex(index=False, float_format="%.4f"))
+
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 4.8), dpi=300)
 
     # Plot A: Escassez de Rótulos
@@ -645,12 +662,19 @@ def main():
     input_dim = X_train.shape[1]
     num_classes = len(mod.CANONICAL_CLASSES)
 
+    ckpt_dir = os.path.join(args.output_dir, "checkpoints")
+
     # 1. Modelo Centralizado
     print("\n[Etapa 1/4] Extraindo representações do Modelo Centralizado...")
-    central_model = mod.train_centralized_model(
-        X_train, y_train, input_dim, num_classes,
-        embedding_dim=args.embedding_dim, epochs=args.rounds, device=device
-    )
+    ckpt_central = os.path.join(ckpt_dir, "central_model.pt")
+    if os.path.exists(ckpt_central):
+        central_model = mod.TabularPatternRecognitionNet(input_dim, args.embedding_dim, num_classes).to(device)
+        central_model.load_state_dict(torch.load(ckpt_central, map_location=device))
+    else:
+        central_model = mod.train_centralized_model(
+            X_train, y_train, input_dim, num_classes,
+            embedding_dim=args.embedding_dim, epochs=args.rounds, device=device, seed=args.seed
+        )
     logits_val_c, _, _ = mod.extract_embeddings_and_logits(central_model, X_val, device=device)
     logits_te_c, probs_te_c, Z_te_c = mod.extract_embeddings_and_logits(central_model, X_test, device=device)
     t_c = mod.fit_temperature_scaling(logits_val_c, y_val)
@@ -674,6 +698,13 @@ def main():
         mu_prox=0.05, device=device, seed=args.seed
     )
 
+    ckpt_avg01 = os.path.join(ckpt_dir, "Dirichlet_alpha_0.1_FedAvg.pt")
+    if os.path.exists(ckpt_avg01):
+        fedavg_01.load_state_dict(torch.load(ckpt_avg01, map_location=device))
+    ckpt_prox01 = os.path.join(ckpt_dir, "Dirichlet_alpha_0.1_FedProx.pt")
+    if os.path.exists(ckpt_prox01):
+        fedprox_01.load_state_dict(torch.load(ckpt_prox01, map_location=device))
+
     _, _, Z_tr_avg01 = mod.extract_embeddings_and_logits(fedavg_01, X_train, device=device)
     logits_val_avg01, _, _ = mod.extract_embeddings_and_logits(fedavg_01, X_val, device=device)
     logits_te_avg01, probs_te_avg01, Z_te_avg01 = mod.extract_embeddings_and_logits(fedavg_01, X_test, device=device)
@@ -690,11 +721,17 @@ def main():
     # 3. Cenário Silos Naturais 2017 + 2018
     print("\n[Etapa 3/4] Treinando modelo em Silos Naturais Cross-Year (2017 + 2018)...")
     parts_silos = mod.partition_natural_silos_2017_2018(silos_train, max_clients=args.num_clients)
-    fedavg_silos = mod.train_federated_model(
-        X_train, y_train, parts_silos, input_dim, num_classes,
-        embedding_dim=args.embedding_dim, rounds=args.rounds,
-        local_epochs=args.local_epochs, lr=args.lr, mu_prox=0.0, device=device
-    )
+    ckpt_silo = os.path.join(ckpt_dir, "Natural_Silos_2017_2018_FedAvg.pt")
+    if os.path.exists(ckpt_silo):
+        fedavg_silos = mod.TabularPatternRecognitionNet(input_dim, args.embedding_dim, num_classes).to(device)
+        fedavg_silos.load_state_dict(torch.load(ckpt_silo, map_location=device))
+    else:
+        fedavg_silos = mod.train_federated_model(
+            X_train, y_train, parts_silos, input_dim, num_classes,
+            embedding_dim=args.embedding_dim, rounds=args.rounds,
+            local_epochs=args.local_epochs, lr=args.lr, mu_prox=0.0,
+            device=device, seed=args.seed
+        )
     logits_val_silo, _, _ = mod.extract_embeddings_and_logits(fedavg_silos, X_val, device=device)
     logits_te_silo, probs_te_silo, Z_te_silo = mod.extract_embeddings_and_logits(fedavg_silos, X_test, device=device)
     t_silo = mod.fit_temperature_scaling(logits_val_silo, y_val)
@@ -749,7 +786,7 @@ def main():
             "(a) Centralizado (ERM)": (probs_te_c, probs_post_c, y_test),
             "(b) FedAvg (Dirichlet α=0.1)": (probs_te_avg01, probs_post_avg01, y_test),
             "(c) FedProx (Dirichlet α=0.1)": (probs_te_prox01, probs_post_prox01, y_test),
-            "(d) Silos Naturais (2017+2018)": (probs_te_silo, probs_post_silo, y_test),
+            "(d) Silos Naturais (2017+2018, FedAvg)": (probs_te_silo, probs_post_silo, y_test),
         },
         output_dir=args.output_dir,
     )

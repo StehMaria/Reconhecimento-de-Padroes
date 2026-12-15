@@ -1,6 +1,3 @@
-# Dependências do Projeto — Reconhecimento de Padrões em Aprendizado Federado Não-IID
-# Compatível com Python 3.10+ (Execução Local e Google Colab)
-
 numpy>=1.24.0
 pandas>=2.0.0
 scikit-learn>=1.3.0

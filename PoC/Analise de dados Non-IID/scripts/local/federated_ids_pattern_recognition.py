@@ -421,7 +421,11 @@ def train_centralized_model(
     batch_size: int = 256,
     lr: float = 1e-3,
     device: str = "cpu",
+    seed: int = 42,
 ) -> TabularPatternRecognitionNet:
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
     model = TabularPatternRecognitionNet(input_dim, embedding_dim, num_classes).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     criterion = nn.CrossEntropyLoss()
@@ -455,7 +459,11 @@ def train_federated_model(
     lr: float = 1e-3,
     mu_prox: float = 0.0,
     device: str = "cpu",
+    seed: int = 42,
 ) -> TabularPatternRecognitionNet:
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
     global_model = TabularPatternRecognitionNet(input_dim, embedding_dim, num_classes).to(device)
     criterion = nn.CrossEntropyLoss()
 
@@ -829,11 +837,16 @@ def run_full_experiment(args: argparse.Namespace) -> None:
     num_classes = len(CANONICAL_CLASSES)
     summary_rows: List[Dict] = []
 
+    ckpt_dir = os.path.join(args.output_dir, "checkpoints")
+    os.makedirs(ckpt_dir, exist_ok=True)
+
     print("\n[1/4] Treinando Baseline Centralizado (2017 + 2018 Unificados)...")
     central_model = train_centralized_model(
-        X_train, y_train, input_dim, num_classes,
-        embedding_dim=args.embedding_dim, epochs=args.rounds, device=device
+      X_train, y_train, input_dim, num_classes,
+      embedding_dim=args.embedding_dim, epochs=args.rounds, device=device, seed=args.seed
     )
+    torch.save(central_model.state_dict(), os.path.join(ckpt_dir, "central_model.pt"))
+    
     _, _, Z_tr_c = extract_embeddings_and_logits(central_model, X_train, device=device)
     logits_val_c, _, _ = extract_embeddings_and_logits(central_model, X_val, device=device)
     logits_te_c, probs_te_c, Z_te_c = extract_embeddings_and_logits(central_model, X_test, device=device)
@@ -880,10 +893,12 @@ def run_full_experiment(args: argparse.Namespace) -> None:
         for method_name, mu_val in [("FedAvg", 0.0), ("FedProx", 0.05)]:
             print(f"\n-> Avaliando Cenário [{scen_name}] com [{method_name} (mu={mu_val})]...")
             fed_model = train_federated_model(
-                X_train, y_train, client_parts, input_dim, num_classes,
-                embedding_dim=args.embedding_dim, rounds=args.rounds,
-                local_epochs=args.local_epochs, lr=args.lr, mu_prox=mu_val, device=device
+              X_train, y_train, client_parts, input_dim, num_classes,
+              embedding_dim=args.embedding_dim, rounds=args.rounds,
+              local_epochs=args.local_epochs, lr=args.lr, mu_prox=mu_val,
+              device=device, seed=args.seed
             )
+            torch.save(fed_model.state_dict(), os.path.join(ckpt_dir, f"{scen_name}_{method_name}.pt"))
 
             _, _, Z_tr_f = extract_embeddings_and_logits(fed_model, X_train, device=device)
             logits_val_f, _, _ = extract_embeddings_and_logits(fed_model, X_val, device=device)

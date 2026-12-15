@@ -57,7 +57,7 @@ def main() -> None:
     parser.add_argument("--num_clients_tcp", type=int, default=6, help="Número de clientes TCP/IP na Parte 2")
     parser.add_argument("--max_rows_per_file", type=int, default=35000, help="Limite de linhas por CSV")
     parser.add_argument("--port", type=int, default=9095, help="Porta TCP do servidor na Parte 2")
-    parser.add_argument("--skip_base", action="store_true", help="Pula o experimento base (federated_ids_pattern_recognition-v2.py)")
+    parser.add_argument("--skip_base", action="store_true", help="Pula o experimento base (federated_ids_pattern_recognition.py)")
     parser.add_argument("--skip_part1", action="store_true", help="Pula a Parte 1 (generate_deep_analysis_plots.py)")
     parser.add_argument("--skip_part2", action="store_true", help="Pula a Parte 2 (fl_real_network_cluster.py)")
     parser.add_argument("--synthetic_demo", action="store_true", help="Executa em modo sintético sem precisar dos CSVs")
@@ -76,7 +76,7 @@ def main() -> None:
 
     if not args.skip_base:
         cmd_base = [
-            sys.executable, "federated_ids_pattern_recognition-v2.py",
+            sys.executable, "federated_ids_pattern_recognition.py",
             "--dir_2017", dir_2017_abs,
             "--dir_2018", dir_2018_abs,
             "--partition_mode", "both",
